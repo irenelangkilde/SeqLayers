@@ -1,0 +1,9 @@
+=== start Tue Nov 17 10:12:07 MST 2026
+=== softplus
+recorded events in 361.3 s
+ALL         2899    0.9981  0.8844  0.8296  0.0162  1.0     
+score 1280.2 s, run 20261117-104351 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== softplusb
+ALL         2899    0.9983  0.8782  0.8251  0.0162  1.0     
+score 986.9 s, run 20261117-110502 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Tue Nov 17 11:05:02 MST 2026

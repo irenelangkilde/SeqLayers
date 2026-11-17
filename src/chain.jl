@@ -165,7 +165,7 @@ struct ChainOpts
   gate::Float64
   redundant::Bool                                 # greedy: redundant features join the leftovers' conditioning pool
   ctxchain::Bool                                  # greedy: a leftover's context has exactly as many features as the chain
-  stepscore::Symbol                               # :maxdev step score: :abs |Δ|, :signed Δ (raise the odds most), :maxmin, :maxmin2, :posneg / :posnegprior (raise the odds most; when no step raises them by tau, the one lowering them most below the chain / the prior); :bipolar (first step :abs, then the previous step's direction first: :posneg after a raise, :negpos after a lowering); :pmi, :mi, :oddspmi, :moi, :logor -- among the steps moving the odds by tau, the most associated with the candidate's choice (see step_crit)
+  stepscore::Symbol                               # :maxdev step score: :abs |Δ|, :signed Δ (raise the odds most), :maxmin, :maxmin2, :posneg / :posnegprior (raise the odds most; when no step raises them by tau, the one lowering them most below the chain / the prior); :bipolar (first step :abs, then the previous step's direction first: :posneg after a raise, :negpos after a lowering); :pmi, :mi, :oddspmi, :moi, :logor -- among the steps moving the odds by tau, the most associated with the candidate's choice (see step_crit); :softplus -- among the steps moving the log odds by tau, the largest change in ln(1 + odds) (user 2026-11-17), :softplusb -- that change, tau on it too
   top2::Bool                                      # :maxdev: only the two leading candidates' chains advance (run_top2)
   contest::Bool                                   # re-decide the top two by a contest chain on their odds ratio (contest!)
   pickfewest::Int                                 # >0: of the k best-scoring features passing tau, take the one with fewest records
@@ -406,8 +406,8 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   accumby in (:odds, :lifo, :mincontrib, :dep, :depodds, :marg, :mindev, :mindevsup, :mintw, :mintwc, :bfs, :look1red, :look1ind, :look1nonred, :look1int, :wsel) ||
     error("unknown accumby $accumby (use :odds, :lifo, :mincontrib, :dep, :depodds, :marg, :mindev, :mindevsup, :mintw, :mintwc or :bfs, :look1red, :look1ind, :look1nonred, :look1int, :wsel)")
   ctxsize in (:min, :chain, :adaptive) || error("unknown ctxsize $ctxsize (use :min, :chain or :adaptive)")
-  stepscore in (:abs, :signed, :maxmin, :maxmin2, :posneg, :posnegprior, :negpos, :bipolar, CRIT_STEPS...) ||
-    error("unknown stepscore $stepscore (use :abs, :signed, :maxmin, :maxmin2, :posneg, :posnegprior, :negpos or :bipolar)")
+  stepscore in (:abs, :signed, :maxmin, :maxmin2, :posneg, :posnegprior, :negpos, :bipolar, :softplus, :softplusb, CRIT_STEPS...) ||
+    error("unknown stepscore $stepscore (use :abs, :signed, :maxmin, :maxmin2, :posneg, :posnegprior, :negpos, :bipolar, :softplus or :softplusb)")
   lockstep in (:none, :top2) || error("unknown lockstep $lockstep (use :none or :top2)")
   poolmarginal in (:off, :leftover, :drop) || error("unknown poolmarginal $poolmarginal (use :off, :leftover or :drop)")
   pairorder in (:slot, :maxdev) || error("unknown pairorder $pairorder (use :slot or :maxdev)")
@@ -1394,6 +1394,9 @@ function step_single!(m::ChainModel, st::ChainState, Ic, label, remaining; targe
       ss == :negpos ? log(x) - log(y) :                                    # (negpos: lowers them most)
       ss == :maxmin ? minimum(o -> abs(log(y) - log(o)), st.odds) :   # away from every earlier stage
       ss == :maxmin2 ? maxmin2(e, label, st.odds) :                    # ...each smoothed toward that stage
+      ss == :softplus ? (abs(log(y) - log(x)) >= m.opts.tau ?          # (user 2026-11-17) the change in ln(1 + odds) --
+        m.opts.tau + abs(softplus(log(y)) - softplus(log(x))) : -Inf) :   # moves among low odds count little; tau gates
+      ss == :softplusb ? abs(softplus(log(y)) - softplus(log(x))) :   # ...on the log odds (softplusb: on ln(1 + odds) too)
       ss in CRIT_STEPS ? (abs(log(y) - log(x)) >= m.opts.tau ?         # association (if the step moves the odds by tau),
         m.opts.tau + step_crit(ss, pc..., get(e[2], label, (0.0, 0.0))...) : -Inf) :   # shifted so tau still stops the chain
       abs(log(y) - log(x))
@@ -1948,6 +1951,9 @@ function run_single(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, see
     d[:chains_built] = get(d, :chains_built, 0.0) + 1; d[:chain_steps] = get(d, :chain_steps, 0.0) + depth(st))
   st, remaining
 end
+
+"ln(1 + e^L), for log odds L: ln(1 + odds) -- about L for large L, flat toward 0 for L well below 0 (stepscore :softplus)."
+softplus(L::Real) = L > 30 ? float(L) : log1p(exp(L))
 
 """
 Pair-first step (pairfirst = N; user's design 2026-11-12/13): two-step lookahead for the chain's first step.  Every
