@@ -1,0 +1,6 @@
+=== start Tue Nov 17 11:47:32 MST 2026
+=== logprob
+recorded events in 361.9 s
+ALL         2899    0.9981  0.8851  0.8368  0.0162  1.0     
+score 957.3 s, run 20261117-121337 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Tue Nov 17 12:13:38 MST 2026
