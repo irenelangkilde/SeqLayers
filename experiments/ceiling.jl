@@ -163,6 +163,9 @@ function ceiling_main(cfg)
     n = sum(a[k] for k in ks) / 1000
     println("accum context size: $(round(Int, n)) leftovers taken -- ", join(["$(String(k)[9:end]) $(round(a[k] / 1000 / n; digits = 3))" for k in ks], ", "))
   end
+  if any(k -> startswith(String(k), "ts_size_"), keys(a))   # tuplesearch: sizes of the tuples taken (5 = 5+)
+    println("tuplesearch: ", join(["$(k) $(a[k])" for k in sort([k for k in keys(a) if startswith(String(k), "ts_size_")])], ", "))
+  end
   if any(k -> startswith(String(k), "pf_"), keys(a))   # pairfirst: first steps taken as a single, a pair with the best single, another pair
     println("pairfirst: ", join(["$(k) $(a[k])" for k in sort([k for k in keys(a) if startswith(String(k), "pf_")])], ", "))
   end

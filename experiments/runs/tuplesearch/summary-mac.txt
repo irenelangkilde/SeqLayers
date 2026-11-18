@@ -1,0 +1,11 @@
+=== start Tue Nov 17 18:37:03 MST 2026
+=== ii
+recorded events in 365.1 s
+ALL         2899    0.9978  0.8724  0.8123  0.0162  1.0     
+tuplesearch: ts_size_1 106858000, ts_size_2 101952000, ts_size_3 90929000, ts_size_4 55841000, ts_size_5 29255000
+score 3458.5 s, run 20261117-194522 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== i
+ALL         2899    0.9984  0.8731  0.8141  0.0162  1.0     
+tuplesearch: ts_size_1 33784000, ts_size_2 123496000, ts_size_3 119654000, ts_size_4 67762000, ts_size_5 40139000
+score 3410.2 s, run 20261117-204723 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Tue Nov 17 20:47:24 MST 2026
