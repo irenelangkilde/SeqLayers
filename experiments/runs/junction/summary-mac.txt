@@ -1,0 +1,8 @@
+=== start Tue Nov 17 16:31:15 MST 2026
+=== ie
+ALL         2899    0.9973  0.8793  0.811   0.0162  1.0     
+score 3163.8 s, run 20261117-173102 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== avg
+ALL         2899    0.9977  0.8848  0.8327  0.0162  1.0     
+score 1772.6 s, run 20261117-180730 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Tue Nov 17 18:07:31 MST 2026
