@@ -253,6 +253,7 @@ struct ChainOpts
   lookwsoft::Bool                                 # lookwback: blend by support (w = n / (n + lookwback)) instead of switching
   lookwsmooth::Float64                            # > 0: W's estimates for ΔW / interaction from its likelihood ratio, each rate smoothed by this many records toward W's pooled rate
   chainsel::Float64                               # > 0: selective shrinkage of chain steps toward their generalization, by z = deviation / SE (z0 = this)
+  stepsig::Float64                                # > 0: a chain step needs a two-sided Fisher exact p below this (its table within the prefix's records; user 2026-11-18)
   tuplesearch::Symbol                             # :off | :i | :ii -- best-first tuple search for the chain's start (tuple_search!; user 2026-11-17)
   tuplesearchmax::Int                             # tuplesearch: at most this many pops per candidate
   pairfirst::Int                                  # > 0 (:maxdev): the first step is the best single or pair with this many records together (pair_first_step!; user 2026-11-13)
@@ -369,7 +370,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   maxctx = typemax(Int), relevance = 0.0, poolm = 0, poolsample = 20_000, poollam = 0.0, poolgain = 0.1,
   pairscore = :total, pairfilter = true, group = false, gate = 0.0, redundant = false, ctxsize = :min,
   stepscore = :abs, lockstep = :none, contest = false, pickfewest = 0, pairsteps = false, pairsfirst = false, poolsigma = 0.0,
-  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10)
+  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0)
   select in (:maxdev, :avglogodds, :clr_mean_abs, :clr_rms, :maxpos, :maxabsscore, :maxposneg) || error("unknown select $select")
   leftovers in (:none, :marginal, :backoff, :backoff1, :greedy) || error("unknown leftovers $leftovers")
   greedyby in (:correction, :odds, :dep, :depcorr, :mindev) || error("unknown greedyby $greedyby")
@@ -468,7 +469,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
     typerecs, itemcount, itemtype, postings, keepfrac, prior,
     ChainOpts(select, tau, mincount, leftovers, target, maxrestarts, restart, screen, screenby, sample, climbleft,
       minctx, greedyby, maxctx, relevance, poolm, pairscore, pairfilter, gate, redundant, ctxsize == :chain, stepscore,
-      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
+      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
     Dict{UInt64,Tuple{Entry,Int}}(), 0, maxcached, Dict{UInt64,Vector{Float64}}(),
     Set{UInt64}(), Dict{UInt64,LabelCounts}(), Dict{UInt64,LabelCounts}(), Set{UInt64}(),
     Dict{UInt64,Climb}(), Dict{UInt64,Tuple{UInt64,UInt32}}(), zeros(Int32, length(counts)), zeros(Int8, length(counts)),
@@ -1391,6 +1392,7 @@ function step_single!(m::ChainModel, st::ChainState, Ic, label, remaining; targe
     tr === nothing || peek || push!(tr, (s, ok ? abs(log(y) - log(x)) : NaN, total(e[2])))
     ok || (push!(unsup, s); continue)
     m.opts.stepmin > 0 && target === nothing && !exhaust && nrec(e) < m.opts.stepmin && continue   # (stepmin: a thin step)
+    m.opts.stepsig > 0 && target === nothing && !exhaust && step_fisher_p(m, st, e, label) >= m.opts.stepsig && continue   # (stepsig: not significant)
     m.opts.firstnz && depth(st) == 0 && get(e[2], label, (0.0, 0.0))[1] == 0 && continue   # (firstnz: no chosen record)
     sc = target !== nothing ? abs(log(x) - log(target)) - abs(log(y) - log(target)) :
       ss in (:signed, :posneg, :posnegprior) ? log(y) - log(x) :   # the feature that raises the odds most
@@ -1479,6 +1481,40 @@ function prefixcounts(m::ChainModel, st::ChainState, label::UInt32)
   depth(st) > 0 && return get(st.cnt[end], label, (0.0, 0.0))
   isempty(st.views[1].base) && return (0.0, 0.0)
   get(m.prior, lpriorkey(m.recs[st.views[1].base[1]].typekey, label), (0.0, 0.0))
+end
+
+"log n! -- exact below 256, Stirling's series above (error < 1e-12); for fisher_p."
+const LOGFACT_TABLE = cumsum([0.0; log.(1:255)])
+logfact(n::Integer) = n < 256 ? LOGFACT_TABLE[n+1] : (x = n + 1.0; (x - 0.5) * log(x) - x + 0.5 * log(2pi) + 1 / (12x) - 1 / (360x^3))
+
+"""
+Two-sided Fisher exact p-value for the 2x2 table [a b; c d] (stepsig; user 2026-11-18): the hypergeometric terms no more
+likely than the observed one, summed over the feasible range of the first cell by the ratio recurrence -- as many
+terms as the smaller margin, so a fraction of a microsecond for a feature with a few hundred records.
+"""
+function fisher_p(a::Integer, b::Integer, c::Integer, d::Integer)
+  r1, c1, n = a + b, a + c, a + b + c + d
+  lo, hi = max(0, c1 - (n - r1)), min(r1, c1)
+  lp(k) = logfact(r1) + logfact(n - r1) + logfact(c1) + logfact(n - c1) - logfact(n) -
+    logfact(k) - logfact(r1 - k) - logfact(c1 - k) - logfact(n - r1 - c1 + k)
+  p0 = lp(a)
+  t, s = exp(lp(lo) - p0), 0.0
+  for k in lo:hi
+    t <= 1 + 1e-7 && (s += t)
+    k < hi && (t *= (r1 - k) * (c1 - k) / ((k + 1) * (n - r1 - c1 + k + 1)))
+  end
+  min(1.0, s * exp(p0))
+end
+
+"""
+A chain step's Fisher p (stepsig): within the prefix's records (n1 chosen, n2 not), those with the step's feature
+(k1, k2) against those without it.
+"""
+function step_fisher_p(m::ChainModel, st::ChainState, e, label::UInt32)
+  n1, n2 = prefixcounts(m, st, label)
+  k1, k2 = get(e[2], label, (0.0, 0.0))
+  a, b = round(Int, max(k1, 0.0)), round(Int, max(k2, 0.0))
+  fisher_p(a, b, max(round(Int, n1) - a, 0), max(round(Int, n2) - b, 0))
 end
 
 """

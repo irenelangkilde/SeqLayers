@@ -1,0 +1,15 @@
+=== start Wed Nov 18 09:49:19 MST 2026
+=== 0
+recorded events in 344.7 s
+ALL         2899    0.9978  0.8865  0.8386  0.0162  1.0     
+score 660.3 s, run 20261118-101041 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== 0.01
+ALL         2899    0.998   0.8855  0.8406  0.0162  1.0     
+score 800.8 s, run 20261118-102752 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== 0.05
+ALL         2899    0.9979  0.8803  0.8362  0.0162  1.0     
+score 805.9 s, run 20261118-104458 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== 0.001
+ALL         2899    0.998   0.8858  0.8427  0.0162  1.0     
+score 730.3 s, run 20261118-110101 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Wed Nov 18 11:01:01 MST 2026
