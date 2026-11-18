@@ -1,0 +1,11 @@
+=== start Wed Nov 18 14:34:49 MST 2026
+=== ui
+recorded events in 354.8 s
+ALL         2899    0.9981  0.8841  0.832   0.0162  1.0     
+unseenindep: 637877 of 1518000 pending leftovers measured without unseen chain features
+score 939.2 s, run 20261118-150025 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== uisig
+ALL         2899    0.9977  0.8858  0.841   0.0162  1.0     
+unseenindep: 523378 of 2137199 pending leftovers measured without unseen chain features
+score 755.8 s, run 20261118-151639 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Wed Nov 18 15:16:40 MST 2026

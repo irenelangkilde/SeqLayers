@@ -166,6 +166,9 @@ function ceiling_main(cfg)
     n = sum(a[k] for k in ks) / 1000
     println("accum context size: $(round(Int, n)) leftovers taken -- ", join(["$(String(k)[9:end]) $(round(a[k] / 1000 / n; digits = 3))" for k in ks], ", "))
   end
+  if haskey(a, :ui_pending)                          # unseenindep: pending leftovers with an unseen chain feature
+    println("unseenindep: $(round(Int, a[:ui_unseen] / 1000)) of $(round(Int, a[:ui_pending] / 1000)) pending leftovers measured without unseen chain features")
+  end
   if any(k -> startswith(String(k), "sp_"), keys(a))   # sepdiag: separator counting pass (counts)
     println("sepdiag: ", join(["$(k) $(round(Int, a[k] / 1000))" for k in sort([k for k in keys(a) if startswith(String(k), "sp_")])], ", "))
   end
