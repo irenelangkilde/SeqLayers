@@ -1,0 +1,7 @@
+=== start Wed Nov 18 14:05:34 MST 2026
+=== 10
+recorded events in 348.3 s
+ALL         2899    0.9978  0.8865  0.8386  0.0162  1.0     
+sepdiag: sp_E_1_5 6170, sp_E_5_20 1261, sp_E_ge20 745, sp_E_lt1 102433, sp_X 152156, sp_X_unseen 63873, sp_pairs_unseen 110609, sp_sep_any 2380, sp_sep_counted 674, sp_taken_ctx_gen 1374, sp_taken_ctx_none 4412, sp_taken_ctx_sep 60, sp_taken_unseen 5846
+score 816.8 s, run 20261118-142853 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Wed Nov 18 14:28:53 MST 2026

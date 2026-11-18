@@ -3076,6 +3076,9 @@ function accum_leftovers(m::ChainModel, st::ChainState, Ic, G, rel::Vector{Int},
   # (trace) each leftover's score in every round it was scored, the context then growing as leftovers join it:
   # slot -> [(round, running estimate T, context, its odds, X's records there, correction, the score it competed with)]
   hist = ACCUM_TRACE[] === nothing ? nothing : Dict{Int,Vector{Any}}()
+  # (sepdiag) the separator counting pass, on a sample of leftover stages
+  spd = SEPDIAG[] > 0 && DC_STATS[] !== nothing && !isempty(base) && (SEPDIAG_N[] += 1) % SEPDIAG[] == 0 ?
+    sep_diag(m, Ic, G, pending, mem(), label, prior, base) : nothing
   rnd = 0
   # relstrikes (user's design 2026-11-10): a leftover under tau (or unsupported) in a round gets a strike; at relstrikes
   # strikes it leaves -- dropped, or (relpool) into the context without a correction.  Only leftovers reaching tau are taken.
@@ -3801,6 +3804,14 @@ function accum_leftovers(m::ChainModel, st::ChainState, Ic, G, rel::Vector{Int},
     end
     firstonly && return (sx, bestc)
     ACCUM_TRACE[] === nothing || ACCUM_TRACE[](sx, T, tries[sx], bestk, bestc, get(hist, sx, Any[]))
+    if spd !== nothing && haskey(spd, sx)              # (sepdiag) what the backoff kept for X's unseen partners
+      ctx_ = Set(items(bestr))
+      d_ = DC_STATS[]
+      d_[:sp_taken_unseen] = get(d_, :sp_taken_unseen, 0.0) + 1
+      k_ = any(p -> !isempty(intersect(p[2], ctx_)), spd[sx]) ? :sp_taken_ctx_sep :
+        any(p -> !isempty(intersect(p[3], ctx_)), spd[sx]) ? :sp_taken_ctx_gen : :sp_taken_ctx_none
+      d_[k_] = get(d_, k_, 0.0) + 1
+    end
     # (dcstats) the taken leftover's context size: features kept (0: against the prior, its marginal)
     (d = DC_STATS[]) === nothing || (k_ = Symbol(:acc_ctx_, min(count(j -> bestr[j] <= length(ladders[j]), eachindex(ladders)), 5));
       d[k_] = get(d, k_, 0.0) + 1)
@@ -3911,6 +3922,58 @@ X's context -- the evidence X may repeat.  Keys: :dc_n leftovers, :dc_hi those w
 """
 const DC_STATS = Ref{Union{Nothing,Dict{Symbol,Float64}}}(nothing)
 const DC_HI = 0.5
+
+"Separator diagnostic (sepdiag; user 2026-11-18): every SEPDIAG[]-th leftover stage is counted (0: off; needs DC_STATS)."
+const SEPDIAG = Ref(0)
+const SEPDIAG_N = Ref(0)
+
+"""
+Separator diagnostic for one leftover stage (sepdiag): per pending leftover X, the chain features a it was never seen
+with (no record with both), each such pair's expected count n(a) n(X) / N, and -- when that is below 1 (sparsity
+rather than exclusion) -- the features c present with at least SEP_MIN records with a and with X (candidate
+separators: l(a, X, c) ~ l(a, c) + l(X, c) - l(c)).  Counts go to DC_STATS (:sp_*); returns slot => [(a, separators,
+a's generalizations)] for the take-time check of the context the backoff chose.
+"""
+const SEP_MIN = 50
+function sep_diag(m::ChainModel, Ic, G, pending, counted, label, prior, base)
+  d = DC_STATS[]
+  bump(k, v = 1.0) = (d[k] = get(d, k, 0.0) + v)
+  N = sum(get(m.prior, lpriorkey(m.recs[base[1]].typekey, label), (0.0, 0.0)))
+  nrec(e) = (c_ = get(e[2], label, (0.0, 0.0)); c_[1] + c_[2])
+  pitems = unique!(UInt64[Ic[s] for s in eachindex(Ic) if Ic[s] != ABSENT])
+  S0 = ChainState(prior, base)
+  single = Dict(zip(pitems, nrec.(extend_all(m, S0, 0, pitems))))
+  with(a) = (e = only(extend_all(m, S0, 0, [a])); Sa = ChainState(prior, base); advance!(m, Sa, a, e, prior);
+    Dict(zip(pitems, nrec.(extend_all(m, Sa, 1, pitems)))))
+  pair = Dict(a => with(a) for a in counted if haskey(single, a))
+  info = Dict{Int,Vector{Any}}()
+  for sx in pending
+    X = Ic[sx]
+    (X == ABSENT || !haskey(single, X)) && continue
+    bump(:sp_X)
+    unseen = [a for (a, pa) in pair if a != X && get(pa, X, 0.0) == 0]
+    isempty(unseen) && continue
+    bump(:sp_X_unseen)
+    pX = nothing
+    for a in unseen
+      bump(:sp_pairs_unseen)
+      E = single[a] * single[X] / max(N, 1.0)
+      bump(E < 1 ? :sp_E_lt1 : E < 5 ? :sp_E_1_5 : E < 20 ? :sp_E_5_20 : :sp_E_ge20)
+      seps = Set{UInt64}()
+      if E < 1
+        pX === nothing && (pX = with(X))
+        seps = Set(c for c in pitems if c != a && c != X && get(pair[a], c, 0.0) >= SEP_MIN && get(pX, c, 0.0) >= SEP_MIN)
+        isempty(seps) || bump(:sp_sep_any)
+        any(c -> c in counted, seps) && bump(:sp_sep_counted)
+      end
+      sa = findfirst(==(a), Ic)
+      gens = G === nothing || sa === nothing ? Set{UInt64}() : Set(Ic[g] for g in get(G, sa, Int[]) if Ic[g] != ABSENT)
+      push!(get!(() -> Any[], info, sx), (a, seps, gens))
+    end
+  end
+  info
+end
+
 function dc_record!(m::ChainModel, base, X, counted, label, prior, corr)
   (d = DC_STATS[]) === nothing && return
   corr == 0 && return

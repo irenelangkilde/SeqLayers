@@ -26,6 +26,8 @@
 #   dcstats    true: count possible double counting in accum and greedy leftovers -- per leftover taken, the largest |Yule's Q|
 #              to a counted feature (chain, earlier leftovers) outside its context; prints the share with |Q| >= 0.5
 #              and the |corr|-weighted mean
+#   sepdiag    N > 0 (with dcstats=true): count every N-th leftover stage's unseen pairs (a chain feature never seen with a
+#              leftover), their expected counts, candidate separators and what the backoff kept (SeqLayers.sep_diag)
 #   prodw      domains=product: learned weights, attach=w,head_dist=w,... (missing: 1; experiments/fit_prodw.jl)
 #   proddump   domains=product: write each attachment's surviving candidates' terms (unweighted) to <prefix>-w<worker>.tsv
 #              (decision id per worker, is-gold, attach, then the head properties sorted by name; NaN: not in the product)
@@ -102,6 +104,7 @@ function ceiling_main(cfg)
     Distributed.remotecall_eval(Main, workers(), :(PRODDUMP[] = $(abspath(cfg["proddump"]))))
   end
   cfg["dcstats"] == "true" && Distributed.remotecall_eval(Main, workers(), :(SeqLayers.DC_STATS[] = Dict{Symbol,Float64}()))
+  cfg["sepdiag"] > 0 && Distributed.remotecall_eval(Main, workers(), :(SeqLayers.SEPDIAG[] = $(cfg["sepdiag"])))
   t1 = time()
   order = sortperm(devdocs; by = p -> length(p[2].text), rev = true)
   scoretags = cfg["tags"] == "true"
@@ -162,6 +165,9 @@ function ceiling_main(cfg)
     ks = sort([k for k in keys(a) if startswith(String(k), "acc_ctx_")])
     n = sum(a[k] for k in ks) / 1000
     println("accum context size: $(round(Int, n)) leftovers taken -- ", join(["$(String(k)[9:end]) $(round(a[k] / 1000 / n; digits = 3))" for k in ks], ", "))
+  end
+  if any(k -> startswith(String(k), "sp_"), keys(a))   # sepdiag: separator counting pass (counts)
+    println("sepdiag: ", join(["$(k) $(round(Int, a[k] / 1000))" for k in sort([k for k in keys(a) if startswith(String(k), "sp_")])], ", "))
   end
   if any(k -> startswith(String(k), "ts_size_"), keys(a))   # tuplesearch: sizes of the tuples taken (5 = 5+)
     println("tuplesearch: ", join(["$(k) $(a[k])" for k in sort([k for k in keys(a) if startswith(String(k), "ts_size_")])], ", "))
@@ -225,6 +231,7 @@ DEFAULTS["prodbeta"] = 1.0
 DEFAULTS["dcstats"] = "false"
 DEFAULTS["prodprops"] = ""
 DEFAULTS["prodw"] = ""
+DEFAULTS["sepdiag"] = 0
 DEFAULTS["proddump"] = ""
 DEFAULTS["on"] = "dev"
 DEFAULTS["calibrate"] = "false"
