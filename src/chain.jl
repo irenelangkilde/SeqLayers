@@ -2091,6 +2091,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       # before or adds nothing to a held tuple.  T + U is counted directly; for choosing the n best its odds are smoothed
       # toward T's (the step from T), for the queue toward the prior (its value, whatever the path)
       cand_ = Dict{Vector{Int},Vector{Int}}()        # merged set -> the features U adds, in U's order
+      candU_ = Dict{Vector{Int},Vector{Int}}()       # (separator diagnostic) merged set -> U
       for (_, U, _) in Q
         add = [s for s in U if !(s in S)]
         isempty(add) && continue
@@ -2098,13 +2099,14 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
         (key_ in seen || haskey(cand_, key_)) && continue
         any(H -> issubset(key_, H), heldsets) && continue
         cand_[key_] = add
+        candU_[key_] = U
       end
       xT = exp(lS)
       n1_, n2_ = prefixcounts(m, Sst, label)
       function consider!(add, c)
         c1, c2 = c
         n = c1 + c2
-        n >= max(m.opts.mincount, 1) || return
+        n >= max(m.opts.mincount, 1) || (merge_fail_diag(m, Ic, S, candU_[sort([S; add])], label, prior, typerecs, tk); return)
         m.opts.stepmin > 0 && n < m.opts.stepmin && return
         ysel = smoothOdds(c1, c2, xT, smoothing(m, n))
         abs(log(ysel) - lS) >= m.opts.tau || return
@@ -2131,7 +2133,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
           c_[1] + c_[2] >= max(m.opts.mincount, 1) || (ok = false; break)
           advance!(m, sm, Ic[s], e, prior)
         end
-        ok || continue
+        ok || (merge_fail_diag(m, Ic, S, candU_[sort([S; a])], label, prior, typerecs, tk); continue)
         consider!(a, get(sm.cnt[end], label, (0.0, 0.0)))
         (d_ = DC_STATS[]) === nothing || (d_[:hb_merges] = get(d_, :hb_merges, 0.0) + 1)
       end
@@ -2209,6 +2211,49 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
   tr === nothing || (push!(tr, (kind = :score, l0 = l0, score = score, pops = pops, held = length(box), discarded = discarded,
     need = length(need))); HOLDBOX_TRACE[](tr))
   score
+end
+
+"""
+Separator diagnostic for an unsupported merge T + U in the holding box (user 2026-11-19; counts only, in DC_STATS):
+:hb_mfail every failure; :hb_mfail_noov those with no overlap; for every 10th overlapping one, whether T, U and T ∩ U
+each have SEP_MIN records (:hb_mf_sup), whether replacing forms by their first generalization changes the sets
+(:hb_mf_nogen if not), whether gen(T) + gen(U) is supported (:hb_mf_genunsup if not), and whether there the junction
+estimate l(gT) + l(gU) - l(gI) is within tau of l(gT + gU) (:hb_mf_sep) or not (:hb_mf_dep).
+"""
+const MFAIL_N = Ref(0)
+function merge_fail_diag(m::ChainModel, Ic, T, U, label, prior, typerecs, tk)
+  (d = DC_STATS[]) === nothing && return
+  bump(k) = (d[k] = get(d, k, 0.0) + 1)
+  bump(:hb_mfail)
+  I = [s for s in T if s in U]
+  isempty(I) && (bump(:hb_mfail_noov); return)
+  bump(:hb_mfail_ov)
+  (MFAIL_N[] += 1) % 10 == 0 || return
+  bump(:hb_mf_tested)
+  function lc(xs)                                    # (log odds toward the prior, records) of a slot set; NaN if unsupported
+    st = ChainState(prior, typerecs)
+    for s in xs
+      e = only(extend_all(m, st, depth(st), [Ic[s]]))
+      c_ = get(e[2], label, (0.0, 0.0))
+      c_[1] + c_[2] > 0 || return (NaN, 0.0)
+      advance!(m, st, Ic[s], e, prior)
+    end
+    c1, c2 = get(st.cnt[end], label, (0.0, 0.0))
+    (log(smoothOdds(c1, c2, prior, smoothing(m, c1 + c2))), c1 + c2)
+  end
+  lT, nT = lc(T); lU, nU = lc(U); lI, nI = lc(I)
+  min(nT, nU, nI) >= SEP_MIN || return
+  bump(:hb_mf_sup)
+  G = tk === nothing ? nothing : get(m.generalize, tk, nothing)
+  gen(s) = (G === nothing || !haskey(G, s)) ? s : something(findfirst(g -> Ic[g] != ABSENT, G[s]) |> j -> j === nothing ? nothing : G[s][j], s)
+  gT, gU = unique(gen.(T)), unique(gen.(U))
+  gI = unique(gen.(I))
+  gTU = unique([gT; gU])
+  sort(gTU) == sort(unique([T; U])) && (bump(:hb_mf_nogen); return)
+  lgTU, ngTU = lc(gTU)
+  ngTU >= SEP_MIN || (bump(:hb_mf_genunsup); return)
+  lgT, _ = lc(gT); lgU, _ = lc(gU); lgI, _ = lc(gI)
+  bump(abs(lgTU - (lgT + lgU - lgI)) < m.opts.tau ? :hb_mf_sep : :hb_mf_dep)
 end
 
 """
