@@ -2008,7 +2008,8 @@ the single features whose step from the prior reaches tau.  The top tuple T is p
 supported feature a (direct counts; the step must move the log odds by tau, and pass stepsig if set): with no extension
 T goes into the holding box, else its n best extensions by |l(T + a) - l(T)| go back into the queue (each tuple set
 once); an unextendable tuple is held only if it covers a feature not yet covered (else discarded).  It stops when the box covers every feature whose own step reached tau (or the queue is empty; at most
-HOLDBOX_MAXPOPS pops, the queue cut to HOLDBOX_MAXQUEUE; still-uncovered features are then held alone).  The score: :nb  l(prior) + Σ_k (l(T_k) - l(prior)); :seq  in the order held, each tuple adds
+HOLDBOX_MAXPOPS pops, the queue cut to HOLDBOX_MAXQUEUE; still-uncovered features are then held alone).  Extensions
+whose feature set was already queued aren't counted.  The score: :nb  l(prior) + Σ_k (l(T_k) - l(prior)); :seq  largest first, each tuple adds
 l(T_k) - l(T_k ∩ the earlier tuples' features), l(∅) = l(prior) -- each piece of evidence counted once.
 """
 const HOLDBOX_MAXPOPS = 200
@@ -2067,7 +2068,9 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     end
     pops += 1
     Sst = replay(S)
-    rest = sort!([s for s in keys(single) if !(s in S)])
+    # (user 2026-11-19) extensions whose feature set is already queued or done aren't counted at all; in dfsfirst every
+    # step is new
+    rest = sort!([s for s in keys(single) if !(s in S) && (dfsfirst || !(sort([S; s]) in seen))])
     ext = Tuple{Float64,Int,Float64}[]
     if !isempty(rest)
       for (a, e) in zip(rest, extend_all(m, Sst, depth(Sst), UInt64[Ic[s] for s in rest]))
@@ -2129,7 +2132,8 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     end
   else
     U = Set{Int}()
-    for (S, lT) in box
+    # (user 2026-11-19) the held tuples largest first (ties in the order held): the most specific evidence counts in full
+    for (S, lT) in box[sortperm([-length(S) for (S, _) in box]; alg = Base.Sort.DEFAULT_STABLE)]
       inter = [s for s in S if s in U]
       lI = l0
       if !isempty(inter)

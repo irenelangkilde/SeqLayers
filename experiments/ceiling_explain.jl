@@ -228,12 +228,14 @@ function print_holdbox(st, t, c, evs)
   for ev in evs
     ev.kind == :uncovered && println("       uncovered at the pop cap, held alone: ", names(ev.S), "  log odds ", fmtd(ev.l))
   end
-  println("       score terms ($(get(cfg, "holdcomb", "seq"))), in the order held:")
+  P(l) = round(1 / (1 + exp(-l)); sigdigits = 3)     # (log odds as a probability, for reading)
+  println("       score terms ($(get(cfg, "holdcomb", "seq")); seq: largest tuples first), log odds (probability):")
   for ev in evs
     ev.kind == :term || continue
-    println("         [", names(ev.S), "]  ", fmtd(ev.l), isempty(ev.inter) ? "" : "  - overlap [" * names(ev.inter) * "] " * fmtd(ev.li), "  = ", fmtd(ev.term))
+    println("         [", names(ev.S), "]  ", fmtd(ev.l), " (", P(ev.l), ")", isempty(ev.inter) ? "" :
+      "  - overlap [" * names(ev.inter) * "] " * fmtd(ev.li) * " (" * string(P(ev.li)) * ")", "  = ", fmtd(ev.term))
   end
-  println("       score: log odds ", fmtd(sc.score))
+  println("       score: log odds ", fmtd(sc.score), " (probability ", P(sc.score), "; prior ", P(sc.l0), ")")
 end
 
 "Explain the attachment of t (its attachment and head properties already hidden) with gold head `gold`."
