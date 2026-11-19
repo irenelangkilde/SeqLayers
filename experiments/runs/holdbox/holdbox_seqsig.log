@@ -1,0 +1,461 @@
+
+[15238] signal 15: Terminated
+in expression starting at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.jl:309
+unknown function (ip: 0xf9c4b7765aa8) at /usr/lib/aarch64-linux-gnu/libc.so.6
+unknown function (ip: 0xf9c4b77583ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+unknown function (ip: 0xf9c4b7758873) at /usr/lib/aarch64-linux-gnu/libc.so.6
+pthread_cond_wait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:614
+wait at ./task.jl:1297
+#wait#392 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+_trywait at ./asyncevent.jl:186
+profile_printing_listener at ./Base.jl:335
+#start_profile_listener##0 at ./Base.jl:355
+jfptr_YY.start_profile_listenerYY.YY.0_16723.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+unknown function (ip: (nil)) at (unknown file)
+unknown function (ip: 0xf9c4b7765aac) at /usr/lib/aarch64-linux-gnu/libc.so.6
+unknown function (ip: 0xf9c4b77583ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+unknown function (ip: 0xf9c4b775844f) at /usr/lib/aarch64-linux-gnu/libc.so.6
+epoll_pwait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+uv__io_poll at /workspace/srcdir/libuv/src/unix/linux.c:1404
+uv_run at /workspace/srcdir/libuv/src/unix/core.c:430
+ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:533
+wait at ./task.jl:1297
+wait_forever at ./task.jl:1196
+jfptr_wait_forever_64498.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 112661279 (Pool: 112661001; Big: 278); GC: 39
+treebanks: CHILDES, ESLSpok, EWT, GUM, GUMReddit
+train sample: 2568 sentences;  dev: 179 sentences
+dev slice: 5 docs, max_doc_sents 50, max_doc_chars 4903, dev_doc_sents 50
+using cached events in /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/work/train500-CHILDES+ESLSpok+EWT+GUM+GUMReddit-gold-rootabs-htrank-kin-hkinleftright-nn2/events
+      From worker 3:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 110.3 s): 16 of 46 slots always, 423 gate values
+      From worker 3:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 4:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 110.4 s): 16 of 46 slots always, 423 gate values
+      From worker 4:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 7:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 110.9 s): 16 of 46 slots always, 423 gate values
+      From worker 7:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 6:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 111.0 s): 16 of 46 slots always, 423 gate values
+      From worker 6:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 2:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 111.2 s): 16 of 46 slots always, 423 gate values
+      From worker 2:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 5:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 111.9 s): 16 of 46 slots always, 423 gate values
+      From worker 5:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 4:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (132.1 s)
+      From worker 3:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (132.3 s)
+      From worker 2:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (134.7 s)
+      From worker 7:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (135.6 s)
+      From worker 6:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (136.6 s)
+      From worker 5:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (138.3 s)
+      From worker 4:	
+      From worker 4:	[15347] signal 15: Terminated
+      From worker 4:	in expression starting at none:0
+      From worker 4:	unknown function (ip: 0xe566464c5aa8) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 4:	unknown function (ip: 0xe566464b83ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 4:	unknown function (ip: 0xe566464b8873) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 4:	pthread_cond_wait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+      From worker 4:	uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+      From worker 4:	ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:614
+      From worker 4:	wait at ./task.jl:1297
+      From worker 4:	#wait#392 at ./condition.jl:141
+      From worker 4:	wait at ./condition.jl:136 [inlined]
+      From worker 4:	_trywait at ./asyncevent.jl:186
+      From worker 4:	profile_printing_listener at ./Base.jl:335
+      From worker 4:	#start_profile_listener##0 at ./Base.jl:355
+      From worker 4:	jfptr_YY.start_profile_listenerYY.YY.0_16723.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+      From worker 4:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 4:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 4:	unknown function (ip: (nil)) at (unknown file)
+      From worker 4:	searchsortedfirst at ./sort.jl:192 [inlined]
+      From worker 4:	searchsortedfirst at ./sort.jl:308 [inlined]
+      From worker 4:	#searchsortedfirst#5 at ./sort.jl:310 [inlined]
+      From worker 4:	searchsortedfirst at ./sort.jl:310 [inlined]
+      From worker 4:	pcget at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4995 [inlined]
+      From worker 4:	#extend_all#733 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1141
+      From worker 4:	extend_all at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1124 [inlined]
+      From worker 4:	#holdbox_score#850 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:2063
+      From worker 4:	holdbox_score at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:2015 [inlined]
+      From worker 4:	#chain_scores_inner##11 at ./none (unknown line) [inlined]
+      From worker 4:	iterate at ./generator.jl:48 [inlined]
+      From worker 4:	collect_to! at ./array.jl:886 [inlined]
+      From worker 4:	collect_to_with_first! at ./array.jl:864 [inlined]
+      From worker 4:	collect at ./array.jl:838
+      From worker 4:	chain_scores_inner at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4748
+      From worker 4:	unknown function (ip: 0xe56621ae9517) at (unknown file)
+      From worker 4:	#chain_scores#1245 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4709
+      From worker 4:	chain_scores at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4686 [inlined]
+      From worker 4:	decide at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4522
+      From worker 4:	commit_dist at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/search.jl:53
+      From worker 4:	unknown function (ip: 0xe565feaa366b) at (unknown file)
+      From worker 4:	domains_attach! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:191
+      From worker 4:	unknown function (ip: 0xe565fea8391f) at (unknown file)
+      From worker 4:	pipeline_attach! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:132
+      From worker 4:	segment_done! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:95
+      From worker 4:	#process#497 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/driver.jl:70
+      From worker 4:	process at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/driver.jl:52 [inlined]
+      From worker 4:	#ceiling_counts#49 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:287
+      From worker 4:	ceiling_counts at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:282 [inlined]
+      From worker 4:	#ceiling_main##10 at ./none (unknown line) [inlined]
+      From worker 4:	#exec_from_cache#152 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/workerpool.jl:390 [inlined]
+      From worker 4:	exec_from_cache at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/workerpool.jl:388
+      From worker 4:	unknown function (ip: 0xe5662142b38b) at (unknown file)
+      From worker 4:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 4:	jl_f_invokelatest at /cache/build/builder-armageddon-7/julialang/julia-ci/src/builtins.c:889
+      From worker 4:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 4:	jl_f__apply_iterate at /cache/build/builder-armageddon-7/julialang/julia-ci/src/builtins.c:876
+      From worker 4:	#handle_msg##4 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:287
+      From worker 4:	run_work_thunk at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:70
+      From worker 4:	#handle_msg##2 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:287
+      From worker 4:	unknown function (ip: 0xe5662131d3e7) at (unknown file)
+      From worker 4:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 4:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 4:	unknown function (ip: (nil)) at (unknown file)
+      From worker 4:	Allocations: 654920784 (Pool: 654920045; Big: 739); GC: 236
+      From worker 2:	
+      From worker 2:	[15343] signal 15: Terminated
+      From worker 2:	in expression starting at none:0
+      From worker 2:	unknown function (ip: 0xe31c0ad95aa8) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 2:	unknown function (ip: 0xe31c0ad883ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 2:	unknown function (ip: 0xe31c0ad88873) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 2:	pthread_cond_wait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+      From worker 2:	uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+      From worker 2:	ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:614
+      From worker 2:	wait at ./task.jl:1297
+      From worker 2:	#wait#392 at ./condition.jl:141
+      From worker 2:	wait at ./condition.jl:136 [inlined]
+      From worker 2:	_trywait at ./asyncevent.jl:186
+      From worker 2:	profile_printing_listener at ./Base.jl:335
+      From worker 2:	#start_profile_listener##0 at ./Base.jl:355
+      From worker 2:	jfptr_YY.start_profile_listenerYY.YY.0_16723.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+      From worker 2:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 2:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 2:	unknown function (ip: (nil)) at (unknown file)
+      From worker 2:	>> at ./int.jl:574 [inlined]
+      From worker 2:	>> at ./int.jl:580 [inlined]
+      From worker 2:	_log at ./special/log.jl:276 [inlined]
+      From worker 2:	log at ./special/log.jl:261
+      From worker 2:	logfact at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1492 [inlined]
+      From worker 2:	lp at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1502
+      From worker 2:	fisher_p at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1504
+      From worker 2:	step_fisher_p at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1521
+      From worker 2:	#holdbox_score#850 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:2043
+      From worker 2:	holdbox_score at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:2015 [inlined]
+      From worker 2:	#chain_scores_inner##11 at ./none (unknown line) [inlined]
+      From worker 2:	iterate at ./generator.jl:48 [inlined]
+      From worker 2:	collect_to! at ./array.jl:886 [inlined]
+      From worker 2:	collect_to_with_first! at ./array.jl:864 [inlined]
+      From worker 2:	collect at ./array.jl:838
+      From worker 2:	chain_scores_inner at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4748
+      From worker 2:	unknown function (ip: 0xe31be5f4a517) at (unknown file)
+      From worker 2:	#chain_scores#1245 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4709
+      From worker 2:	chain_scores at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4686 [inlined]
+      From worker 2:	decide at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4522
+      From worker 2:	unknown function (ip: 0xe31be5e0289b) at (unknown file)
+      From worker 2:	rdecide at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:45
+      From worker 2:	masked_choice at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:75
+      From worker 2:	segment_done! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:97
+      From worker 2:	#process#497 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/driver.jl:70
+      From worker 2:	process at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/driver.jl:52 [inlined]
+      From worker 2:	#ceiling_counts#49 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:287
+      From worker 2:	ceiling_counts at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:282 [inlined]
+      From worker 2:	#ceiling_main##10 at ./none (unknown line) [inlined]
+      From worker 2:	#exec_from_cache#152 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/workerpool.jl:390 [inlined]
+      From worker 2:	exec_from_cache at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/workerpool.jl:388
+      From worker 2:	unknown function (ip: 0xe31be5b7138b) at (unknown file)
+      From worker 2:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 2:	jl_f_invokelatest at /cache/build/builder-armageddon-7/julialang/julia-ci/src/builtins.c:889
+      From worker 2:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 2:	jl_f__apply_iterate at /cache/build/builder-armageddon-7/julialang/julia-ci/src/builtins.c:876
+      From worker 2:	#handle_msg##4 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:287
+      From worker 2:	run_work_thunk at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:70
+      From worker 2:	#handle_msg##2 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:287
+      From worker 2:	unknown function (ip: 0xe31be5b193e7) at (unknown file)
+      From worker 2:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 2:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 2:	unknown function (ip: (nil)) at (unknown file)
+      From worker 2:	Allocations: 590931026 (Pool: 590930288; Big: 738); GC: 229
+      From worker 5:	
+      From worker 5:	[15348] signal 15: Terminated
+      From worker 5:	in expression starting at none:0
+      From worker 5:	unknown function (ip: 0xe4c4a72e5aa8) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 5:	unknown function (ip: 0xe4c4a72d83ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 5:	unknown function (ip: 0xe4c4a72d8873) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 5:	pthread_cond_wait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+      From worker 5:	uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+      From worker 5:	ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:614
+      From worker 5:	wait at ./task.jl:1297
+      From worker 5:	#wait#392 at ./condition.jl:141
+      From worker 5:	wait at ./condition.jl:136 [inlined]
+      From worker 5:	_trywait at ./asyncevent.jl:186
+      From worker 5:	profile_printing_listener at ./Base.jl:335
+      From worker 5:	#start_profile_listener##0 at ./Base.jl:355
+      From worker 5:	jfptr_YY.start_profile_listenerYY.YY.0_16723.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+      From worker 5:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 5:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 5:	unknown function (ip: (nil)) at (unknown file)
+      From worker 5:	hasmarkedat at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:865 [inlined]
+      From worker 5:	#filterrecs##2 at ./none (unknown line) [inlined]
+      From worker 5:	iterate at ./iterators.jl:547
+      From worker 5:	iterate at ./generator.jl:45 [inlined]
+      From worker 5:	_collect at ./array.jl:680
+      From worker 5:	collect at ./array.jl:672 [inlined]
+      From worker 5:	filterrecs at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:876
+      From worker 5:	buildlist at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:0
+      From worker 5:	materialize! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1269
+      From worker 5:	#extend_all#733 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1148
+      From worker 5:	extend_all at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1124 [inlined]
+      From worker 5:	#holdbox_score#850 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:2063
+      From worker 5:	holdbox_score at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:2015 [inlined]
+      From worker 5:	#chain_scores_inner##11 at ./none (unknown line) [inlined]
+      From worker 5:	iterate at ./generator.jl:48 [inlined]
+      From worker 5:	collect at ./array.jl:828
+      From worker 5:	chain_scores_inner at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4748
+      From worker 5:	unknown function (ip: 0xe4c48266b517) at (unknown file)
+      From worker 5:	#chain_scores#1245 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4709
+      From worker 5:	chain_scores at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4686 [inlined]
+      From worker 5:	decide at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4522
+      From worker 5:	commit_dist at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/search.jl:53
+      From worker 5:	unknown function (ip: 0xe4c457aa466b) at (unknown file)
+      From worker 5:	domains_attach! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:206
+      From worker 5:	unknown function (ip: 0xe4c457a9091f) at (unknown file)
+      From worker 5:	pipeline_attach! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:132
+      From worker 5:	segment_done! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:95
+      From worker 5:	#process#497 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/driver.jl:70
+      From worker 5:	process at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/driver.jl:52 [inlined]
+      From worker 5:	#ceiling_counts#49 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:287
+      From worker 5:	ceiling_counts at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:282 [inlined]
+      From worker 5:	#ceiling_main##10 at ./none (unknown line) [inlined]
+      From worker 5:	#exec_from_cache#152 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/workerpool.jl:390 [inlined]
+      From worker 5:	exec_from_cache at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/workerpool.jl:388
+      From worker 5:	unknown function (ip: 0xe4c48225738b) at (unknown file)
+      From worker 5:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 5:	jl_f_invokelatest at /cache/build/builder-armageddon-7/julialang/julia-ci/src/builtins.c:889
+      From worker 5:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 5:	jl_f__apply_iterate at /cache/build/builder-armageddon-7/julialang/julia-ci/src/builtins.c:876
+      From worker 5:	#handle_msg##4 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:287
+      From worker 5:	run_work_thunk at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:70
+      From worker 5:	#handle_msg##2 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:287
+      From worker 5:	unknown function (ip: 0xe4c48211b3e7) at (unknown file)
+      From worker 5:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 5:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 5:	unknown function (ip: (nil)) at (unknown file)
+      From worker 5:	Allocations: 684665470 (Pool: 684664733; Big: 737); GC: 224
+      From worker 3:	
+      From worker 3:	[15346] signal 15: Terminated
+      From worker 3:	in expression starting at none:0
+      From worker 3:	unknown function (ip: 0xedf5bfed5aa8) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 3:	unknown function (ip: 0xedf5bfec83ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 3:	unknown function (ip: 0xedf5bfec8873) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 3:	pthread_cond_wait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+      From worker 3:	uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+      From worker 3:	ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:614
+      From worker 3:	wait at ./task.jl:1297
+      From worker 3:	#wait#392 at ./condition.jl:141
+      From worker 3:	wait at ./condition.jl:136 [inlined]
+      From worker 3:	_trywait at ./asyncevent.jl:186
+      From worker 3:	profile_printing_listener at ./Base.jl:335
+      From worker 3:	#start_profile_listener##0 at ./Base.jl:355
+      From worker 3:	jfptr_YY.start_profile_listenerYY.YY.0_16723.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+      From worker 3:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 3:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 3:	unknown function (ip: (nil)) at (unknown file)
+      From worker 3:	iterate at ./abstractarray.jl:1247 [inlined]
+      From worker 3:	hasmarkedat at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:0 [inlined]
+      From worker 3:	#filterrecs##2 at ./none (unknown line) [inlined]
+      From worker 3:	iterate at ./iterators.jl:547
+      From worker 3:	iterate at ./generator.jl:45 [inlined]
+      From worker 3:	_collect at ./array.jl:680
+      From worker 3:	collect at ./array.jl:672 [inlined]
+      From worker 3:	filterrecs at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:876
+      From worker 3:	buildlist at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:0
+      From worker 3:	materialize! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1269
+      From worker 3:	#extend_all#733 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1148
+      From worker 3:	extend_all at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:1124 [inlined]
+      From worker 3:	#holdbox_score#850 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:2063
+      From worker 3:	holdbox_score at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:2015 [inlined]
+      From worker 3:	#chain_scores_inner##11 at ./none (unknown line) [inlined]
+      From worker 3:	iterate at ./generator.jl:48 [inlined]
+      From worker 3:	collect at ./array.jl:828
+      From worker 3:	chain_scores_inner at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4748
+      From worker 3:	unknown function (ip: 0xedf59b294517) at (unknown file)
+      From worker 3:	#chain_scores#1245 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4709
+      From worker 3:	chain_scores at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4686 [inlined]
+      From worker 3:	decide at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/chain.jl:4522
+      From worker 3:	unknown function (ip: 0xedf59b01289b) at (unknown file)
+      From worker 3:	rdecide at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:45
+      From worker 3:	masked_choice at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:75
+      From worker 3:	segment_done! at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:97
+      From worker 3:	#process#497 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/driver.jl:70
+      From worker 3:	process at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/src/driver.jl:52 [inlined]
+      From worker 3:	#ceiling_counts#49 at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:287
+      From worker 3:	ceiling_counts at /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_lib.jl:282 [inlined]
+      From worker 3:	#ceiling_main##10 at ./none (unknown line) [inlined]
+      From worker 3:	#exec_from_cache#152 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/workerpool.jl:390 [inlined]
+      From worker 3:	exec_from_cache at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/workerpool.jl:388
+      From worker 3:	unknown function (ip: 0xedf59ae3338b) at (unknown file)
+      From worker 3:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 3:	jl_f_invokelatest at /cache/build/builder-armageddon-7/julialang/julia-ci/src/builtins.c:889
+      From worker 3:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 3:	jl_f__apply_iterate at /cache/build/builder-armageddon-7/julialang/julia-ci/src/builtins.c:876
+      From worker 3:	#handle_msg##4 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:287
+      From worker 3:	run_work_thunk at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:70
+      From worker 3:	#handle_msg##2 at /cache/build/builder-armageddon-7/julialang/julia-ci/usr/share/julia/stdlib/v1.13/Distributed/src/process_messages.jl:287
+      From worker 3:	unknown function (ip: 0xedf59ad1d3e7) at (unknown file)
+      From worker 3:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 3:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 3:	unknown function (ip: (nil)) at (unknown file)
+      From worker 3:	Allocations: 596449947 (Pool: 596449209; Big: 738); GC: 237
+      From worker 6:	
+      From worker 6:	[15349] signal 15: Terminated
+      From worker 6:	in expression starting at none:0
+      From worker 6:	unknown function (ip: 0xe15398da5aa8) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 6:	unknown function (ip: 0xe15398d983ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 6:	unknown function (ip: 0xe15398d98873) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 6:	pthread_cond_wait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+      From worker 6:	uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+      From worker 6:	ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:614
+      From worker 6:	wait at ./task.jl:1297
+      From worker 6:	#wait#392 at ./condition.jl:141
+      From worker 6:	wait at ./condition.jl:136 [inlined]
+      From worker 6:	_trywait at ./asyncevent.jl:186
+      From worker 6:	profile_printing_listener at ./Base.jl:335
+      From worker 6:	#start_profile_listener##0 at ./Base.jl:355
+      From worker 6:	jfptr_YY.start_profile_listenerYY.YY.0_16723.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+      From worker 6:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 6:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 6:	unknown function (ip: (nil)) at (unknown file)
+      From worker 6:	unknown function (ip: 0xe15398da5aac) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 6:	unknown function (ip: 0xe15398d983ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 6:	unknown function (ip: 0xe15398d9844f) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 6:	epoll_pwait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+      From worker 6:	uv__io_poll at /workspace/srcdir/libuv/src/unix/linux.c:1404
+      From worker 6:	uv_run at /workspace/srcdir/libuv/src/unix/core.c:430
+      From worker 6:	ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:533
+      From worker 6:	wait at ./task.jl:1297
+      From worker 6:	wait_forever at ./task.jl:1196
+      From worker 6:	jfptr_wait_forever_64498.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+      From worker 6:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 6:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 6:	unknown function (ip: (nil)) at (unknown file)
+      From worker 6:	Allocations: 475785241 (Pool: 475784504; Big: 737); GC: 208
+      From worker 7:	
+      From worker 7:	[15350] signal 15: Terminated
+      From worker 7:	in expression starting at none:0
+      From worker 7:	unknown function (ip: 0xed3a24595aa8) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 7:	unknown function (ip: 0xed3a245883ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 7:	unknown function (ip: 0xed3a24588873) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 7:	pthread_cond_wait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+      From worker 7:	uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+      From worker 7:	ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:614
+      From worker 7:	wait at ./task.jl:1297
+      From worker 7:	#wait#392 at ./condition.jl:141
+      From worker 7:	wait at ./condition.jl:136 [inlined]
+      From worker 7:	_trywait at ./asyncevent.jl:186
+      From worker 7:	profile_printing_listener at ./Base.jl:335
+      From worker 7:	#start_profile_listener##0 at ./Base.jl:355
+┌ Warning: Forcibly interrupting busy workers
+│   exception = TypeError: non-boolean (Nothing) used in boolean context
+└ @ Distributed ~/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/share/julia/stdlib/v1.13/Distributed/src/cluster.jl:1269
+val already in a list
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] push!
+    @ ./linked_list.jl:53 [inlined]
+  [3] _wait2(c::Base.GenericCondition{Base.Threads.SpinLock}, waiter::Task, first::Bool)
+    @ Base ./condition.jl:89
+  [4] wait(c::Base.GenericCondition{Base.Threads.SpinLock}; first::Bool)
+    @ Base ./condition.jl:138
+  [5] wait
+    @ ./condition.jl:136 [inlined]
+  [6] _wait(t::Task)
+    @ Base ./task.jl:312
+  [7] sync_end(c::Channel{Any})
+    @ Base ./task.jl:589
+  [8] macro expansion
+    @ ./task.jl:663 [inlined]
+  [9] interrupt(pids::Vector{Int64})
+    @ Distributed ~/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/share/julia/stdlib/v1.13/Distributed/src/cluster.jl:1236
+ [10] terminate_all_workers()
+    @ Distributed ~/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/share/julia/stdlib/v1.13/Distributed/src/cluster.jl:1271
+ [11] _atexit(exitcode::Int32)
+    @ Base ./initdefs.jl:488
+val already in a list
+Stacktrace:
+ [1] error(s::String)
+   @ Base ./error.jl:44
+ [2] push!
+   @ ./linked_list.jl:53 [inlined]
+ [3] _wait2(c::Base.GenericCondition{Base.Threads.SpinLock}, waiter::Task, first::Bool)
+   @ Base ./condition.jl:89
+ [4] wait(c::Base.GenericCondition{Base.Threads.SpinLock}; first::Bool)
+   @ Base ./condition.jl:138
+ [5] wait
+   @ ./condition.jl:136 [inlined]
+ [6] close(t::Base.AsyncCondition)
+   @ Base ./asyncevent.jl:232
+ [7] (::Base.var"#start_profile_listener##2#start_profile_listener##3"{Task, Base.AsyncCondition})()
+   @ Base ./Base.jl:360
+ [8] _atexit(exitcode::Int32)
+   @ Base ./initdefs.jl:488
+┌ Warning: Failed to clean up temporary path "/Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/work/train500-CHILDES+ESLSpok+EWT+GUM+GUMReddit-gold-rootabs-htrank-kin-hkinleftright-nn2/jl_C5O4E0"
+│ ErrorException("schedule: Task not runnable")
+└ @ Base.Filesystem file.jl:691
+schedule: Task not runnable
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] schedule(t::Task, arg::Any; error::Bool)
+    @ Base ./task.jl:1079
+  [3] schedule
+    @ ./task.jl:1071 [inlined]
+  [4] uv_writecb_task(req::Ptr{Nothing}, status::Int32)
+    @ Base ./stream.jl:1215
+  [5] process_events
+    @ ./libuv.jl:133 [inlined]
+  [6] wait()
+    @ Base ./task.jl:1280
+  [7] uv_write_wait(uvw::Ptr{Nothing})
+    @ Base ./stream.jl:1087
+  [8] uv_write
+    @ ./stream.jl:1066 [inlined]
+  [9] unsafe_write(s::Base.PipeEndpoint, p::Ptr{UInt8}, n::UInt64)
+    @ Base ./stream.jl:1157
+ [10] write
+    @ ./strings/io.jl:239 [inlined]
+ [11] print
+    @ ./strings/io.jl:241 [inlined]
+ [12] join(io::Base.PipeEndpoint, iterator::Base.KeySet{String, Dict{String, Bool}}, delim::String)
+    @ Base ./strings/io.jl:345
+ [13] temp_cleanup_postprocess(cleanup_dirs::Base.KeySet{String, Dict{String, Bool}})
+    @ Base.Filesystem ./file.jl:741
+ [14] macro expansion
+    @ ./lock.jl:376 [inlined]
+ [15] temp_cleanup_atexit()
+    @ Base.Filesystem ./file.jl:749
+ [16] _atexit(exitcode::Int32)
+    @ Base ./initdefs.jl:488
+      From worker 7:	jfptr_YY.start_profile_listenerYY.YY.0_16723.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+      From worker 7:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 7:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 7:	unknown function (ip: (nil)) at (unknown file)
+      From worker 7:	unknown function (ip: 0xed3a24595aac) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 7:	unknown function (ip: 0xed3a245883ff) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 7:	unknown function (ip: 0xed3a2458844f) at /usr/lib/aarch64-linux-gnu/libc.so.6
+      From worker 7:	epoll_pwait at /usr/lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+      From worker 7:	uv__io_poll at /workspace/srcdir/libuv/src/unix/linux.c:1404
+      From worker 7:	uv_run at /workspace/srcdir/libuv/src/unix/core.c:430
+      From worker 7:	ijl_task_get_next at /cache/build/builder-armageddon-7/julialang/julia-ci/src/scheduler.c:533
+      From worker 7:	wait at ./task.jl:1297
+      From worker 7:	wait_forever at ./task.jl:1196
+      From worker 7:	jfptr_wait_forever_64498.3 at /home/ubuntu/.julia/juliaup/julia-1.13.2+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+      From worker 7:	jl_apply at /cache/build/builder-armageddon-7/julialang/julia-ci/src/julia.h:2319 [inlined]
+      From worker 7:	start_task at /cache/build/builder-armageddon-7/julialang/julia-ci/src/task.c:1287
+      From worker 7:	unknown function (ip: (nil)) at (unknown file)
+      From worker 7:	Allocations: 122142068 (Pool: 122141916; Big: 152); GC: 136

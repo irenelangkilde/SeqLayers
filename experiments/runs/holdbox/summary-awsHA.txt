@@ -1,0 +1,5 @@
+=== start Thu Nov 19 16:53:59 UTC 2026
+=== check (17:15:00)
+recorded events in 601.9 s
+ALL         2899    0.9978  0.8865  0.8386  0.0162  1.0     
+score 336.4 s, run 20261119-171458 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
