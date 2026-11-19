@@ -212,6 +212,30 @@ function explain_prop(st, t, k, name, vals, probs)
   end
 end
 
+"(holdbox) One candidate's holding box from its trace events: each pop, the uncovered features held alone, the score terms."
+function print_holdbox(st, t, c, evs)
+  nm(sl) = slotdesc(st, t, c, sl)
+  names(S) = join(nm.(S), " + ")
+  sc = evs[end]
+  println("       holding box: prior log odds $(fmtd(sc.l0)); $(sc.need) features to cover; $(sc.pops) pops, $(sc.held) held, $(sc.discarded) discarded")
+  j = 0
+  for ev in evs
+    ev.kind == :pop || continue
+    j += 1
+    println("       pop $j: [", names(ev.S), "]  log odds ", fmtd(ev.l), " (dev ", fmtd(ev.dev), ")  ",
+      ev.fate == :extended ? "-> kept: " * join(["+" * nm(a) * " (" * fmtd(d) * ")" for (a, d) in ev.ext], ", ") : uppercase(string(ev.fate)))
+  end
+  for ev in evs
+    ev.kind == :uncovered && println("       uncovered at the pop cap, held alone: ", names(ev.S), "  log odds ", fmtd(ev.l))
+  end
+  println("       score terms ($(get(cfg, "holdcomb", "seq"))), in the order held:")
+  for ev in evs
+    ev.kind == :term || continue
+    println("         [", names(ev.S), "]  ", fmtd(ev.l), isempty(ev.inter) ? "" : "  - overlap [" * names(ev.inter) * "] " * fmtd(ev.li), "  = ", fmtd(ev.term))
+  end
+  println("       score: log odds ", fmtd(sc.score))
+end
+
 "Explain the attachment of t (its attachment and head properties already hidden) with gold head `gold`."
 function explain_attach(st, t, gold, pred)
   toks = st.layers[:token]
@@ -296,12 +320,14 @@ function explain_attach(st, t, gold, pred)
   S.ACCUM_TRACE[] = (sx, T, tries, k, corr, hist) -> push!(accum[S.CHAIN_TRACE_CAND[]], (sx = sx, T = T, tries = tries, corr = corr, hist = hist))
   mdev = Dict{Any,Dict{UInt64,Any}}(c => Dict{UInt64,Any}() for c in cands)      # greedyby=mindev: each leftover's last path
   S.MINDEV_TRACE[] = (X, path, status, corr) -> (mdev[S.CHAIN_TRACE_CAND[]][X] = (path = copy(path), status = status, corr = corr))
+  hbtr = Dict{Any,Any}()                             # (holdbox) each candidate's holding-box events
+  S.HOLDBOX_TRACE[] = evs -> (hbtr[S.CHAIN_TRACE_CAND[]] = evs)
   empty!(m.memo)
   try
     decide(m, st, key)
   finally
     S.CHAIN_TRACE[] = nothing; S.LEFTOVER_TRACE[] = nothing; S.ACCUM_TRACE[] = nothing; S.MINDEV_TRACE[] = nothing
-    S.DISCARD_TRACE[] = nothing
+    S.DISCARD_TRACE[] = nothing; S.HOLDBOX_TRACE[] = nothing
   end
   dist = S.commit_dist(m, st, key)
   pa = dist === nothing ? Dict{UInt32,Float64}() : Dict(zip(dist[1], exp.(dist[2])))
@@ -342,6 +368,7 @@ function explain_attach(st, t, gold, pred)
         "$(round(something(findfirst(==(S.head_value(st, t, c, name)), vals) |> j -> j === nothing ? 0.0 : ps[j], 0.0); digits = 3))"
         for (name, (vals, ps)) in props], ", "))
     end
+    haskey(hbtr, c) && (print_holdbox(st, t, c, hbtr[c]); continue)
     f === nothing && (println("       (no chain)"); continue)
     if cfg["detail"] == "true"
       detail(st, t, c, f, items[findfirst(==(c), cands)], accum[c]; disc = disc[c])

@@ -254,6 +254,7 @@ struct ChainOpts
   lookwsmooth::Float64                            # > 0: W's estimates for ΔW / interaction from its likelihood ratio, each rate smoothed by this many records toward W's pooled rate
   chainsel::Float64                               # > 0: selective shrinkage of chain steps toward their generalization, by z = deviation / SE (z0 = this)
   holdbox::Int                                    # > 0 (:maxdev): holding-box scoring with the n best extensions per pop (holdbox_score; user 2026-11-19)
+  holdcheck::Bool                                 # (test) compare the depth-first one-extension holding box with the greedy chain for every candidate (DC_STATS :hc_*); scores as usual
   holdcomb::Symbol                                # holdbox: :nb (naive Bayes over the held tuples) | :seq (each held tuple minus its overlap with the earlier ones)
   unseenindep::Bool                               # (accum) a leftover never seen with a chain feature is measured without it and its generalizations (independent of it; user 2026-11-18)
   stepsig::Float64                                # > 0: a chain step needs a two-sided Fisher exact p below this (its table within the prefix's records; user 2026-11-18)
@@ -373,7 +374,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   maxctx = typemax(Int), relevance = 0.0, poolm = 0, poolsample = 20_000, poollam = 0.0, poolgain = 0.1,
   pairscore = :total, pairfilter = true, group = false, gate = 0.0, redundant = false, ctxsize = :min,
   stepscore = :abs, lockstep = :none, contest = false, pickfewest = 0, pairsteps = false, pairsfirst = false, poolsigma = 0.0,
-  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0, unseenindep = false, holdbox = 0, holdcomb = :seq)
+  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0, unseenindep = false, holdbox = 0, holdcomb = :seq, holdcheck = false)
   select in (:maxdev, :avglogodds, :clr_mean_abs, :clr_rms, :maxpos, :maxabsscore, :maxposneg) || error("unknown select $select")
   leftovers in (:none, :marginal, :backoff, :backoff1, :greedy) || error("unknown leftovers $leftovers")
   greedyby in (:correction, :odds, :dep, :depcorr, :mindev) || error("unknown greedyby $greedyby")
@@ -473,7 +474,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
     typerecs, itemcount, itemtype, postings, keepfrac, prior,
     ChainOpts(select, tau, mincount, leftovers, target, maxrestarts, restart, screen, screenby, sample, climbleft,
       minctx, greedyby, maxctx, relevance, poolm, pairscore, pairfilter, gate, redundant, ctxsize == :chain, stepscore,
-      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, holdbox, holdcomb, unseenindep, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
+      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, holdbox, holdcheck, holdcomb, unseenindep, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
     Dict{UInt64,Tuple{Entry,Int}}(), 0, maxcached, Dict{UInt64,Vector{Float64}}(),
     Set{UInt64}(), Dict{UInt64,LabelCounts}(), Dict{UInt64,LabelCounts}(), Set{UInt64}(),
     Dict{UInt64,Climb}(), Dict{UInt64,Tuple{UInt64,UInt32}}(), zeros(Int32, length(counts)), zeros(Int8, length(counts)),
@@ -2006,13 +2007,15 @@ features by maximal tuples, instead of a chain and leftovers.  A priority queue,
 the single features whose step from the prior reaches tau.  The top tuple T is popped and extended by every other
 supported feature a (direct counts; the step must move the log odds by tau, and pass stepsig if set): with no extension
 T goes into the holding box, else its n best extensions by |l(T + a) - l(T)| go back into the queue (each tuple set
-once).  It stops when the box covers every feature whose own step reached tau (or the queue is empty; at most
+once); an unextendable tuple is held only if it covers a feature not yet covered (else discarded).  It stops when the box covers every feature whose own step reached tau (or the queue is empty; at most
 HOLDBOX_MAXPOPS pops, the queue cut to HOLDBOX_MAXQUEUE; still-uncovered features are then held alone).  The score: :nb  l(prior) + Σ_k (l(T_k) - l(prior)); :seq  in the order held, each tuple adds
 l(T_k) - l(T_k ∩ the earlier tuples' features), l(∅) = l(prior) -- each piece of evidence counted once.
 """
 const HOLDBOX_MAXPOPS = 200
 const HOLDBOX_MAXQUEUE = 200
-function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing)
+"(trace) called with each holding-box score's events, the candidate in CHAIN_TRACE_CAND[] (ceiling_explain)."
+const HOLDBOX_TRACE = Ref{Any}(nothing)
+function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, dfsfirst = false)
   st0 = ChainState(prior, typerecs)
   l0 = log(prior)
   slots = tk === nothing ? collect(eachindex(Ic)) : admitted(m, tk, Ic)
@@ -2022,6 +2025,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing)
   end
   slots = [s for s in slots if Ic[s] != ABSENT]
   nrec(e) = (c_ = get(e[2], label, (0.0, 0.0)); c_[1] + c_[2])
+  tr = HOLDBOX_TRACE[] === nothing ? nothing : Any[]
   # a tuple's state, replayed from the prior in its order (2026-11-19: queue entries keep only their slots -- storing
   # every entry's state exhausted memory)
   function replay(S)
@@ -2047,17 +2051,23 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing)
     push!(Q, (abs(d), [s], log(y)))
     push!(seen, [s])
   end
+  dfsfirst && isempty(Q) && return (Int[], l0)
   need = Set(s for (s, d) in single if abs(d) >= m.opts.tau)
   box = Tuple{Vector{Int},Float64}[]                 # (slots, log odds) in the order held
   covered = Set{Int}()
-  pops = 0
-  while !isempty(Q) && !issubset(need, covered) && pops < HOLDBOX_MAXPOPS
-    i = argmax(first.(Q))
-    _, S, lS = Q[i]
-    deleteat!(Q, i)
+  pops, discarded = 0, 0
+  current = nothing                                  # (dfsfirst) the prefix being extended depth-first
+  while (current !== nothing || !isempty(Q)) && (dfsfirst || !issubset(need, covered)) && pops < HOLDBOX_MAXPOPS
+    if current === nothing
+      i = argmax(first.(Q))
+      _, S, lS = Q[i]
+      deleteat!(Q, i)
+    else
+      S, lS = current
+    end
     pops += 1
     Sst = replay(S)
-    rest = [s for s in keys(single) if !(s in S)]
+    rest = sort!([s for s in keys(single) if !(s in S)])
     ext = Tuple{Float64,Int,Float64}[]
     if !isempty(rest)
       for (a, e) in zip(rest, extend_all(m, Sst, depth(Sst), UInt64[Ic[s] for s in rest]))
@@ -2069,34 +2079,53 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing)
         push!(ext, (abs(log(y) - lS), a, log(y)))
       end
     end
-    if isempty(ext)                                  # maximal: into the holding box
-      push!(box, (S, lS))
-      union!(covered, S)
+    sort!(ext; by = x -> -x[1])
+    if dfsfirst                                      # (holdcheck) depth-first, one extension: the greedy chain
+      isempty(ext) && return (S, lS)
+      current = ([S; ext[1][2]], ext[1][3])
       continue
     end
-    sort!(ext; by = x -> -x[1])
+    if isempty(ext)                                  # maximal: held if it covers a feature not yet covered (user 2026-11-19)
+      if any(s -> !(s in covered), S)
+        push!(box, (S, lS))
+        union!(covered, S)
+        tr === nothing || push!(tr, (kind = :pop, S = S, l = lS, dev = lS - l0, ext = Tuple{Int,Float64}[], fate = :held))
+      else
+        discarded += 1
+        tr === nothing || push!(tr, (kind = :pop, S = S, l = lS, dev = lS - l0, ext = Tuple{Int,Float64}[], fate = :discarded))
+      end
+      continue
+    end
+    kept = Tuple{Int,Float64}[]
     for (_, a, la) in ext[1:min(end, m.opts.holdbox)]
       key_ = sort([S; a])
       key_ in seen && continue
       push!(seen, key_)
       push!(Q, (abs(la - l0), [S; a], la))
+      push!(kept, (a, la - lS))
     end
+    tr === nothing || push!(tr, (kind = :pop, S = S, l = lS, dev = lS - l0, ext = kept, fate = :extended))
     length(Q) > HOLDBOX_MAXQUEUE && (sort!(Q; by = q -> -q[1]); resize!(Q, HOLDBOX_MAXQUEUE))
   end
+  dfsfirst && return current === nothing ? (Int[], l0) : current   # (pop cap reached mid-chain)
   unc = setdiff(need, covered)                       # (cap reached) uncovered features as single-feature tuples
   for s in sort!(collect(unc))
     push!(box, ([s], l0 + single[s]))
+    tr === nothing || push!(tr, (kind = :uncovered, S = [s], l = l0 + single[s]))
   end
   if (d_ = DC_STATS[]) !== nothing                   # (decision stats) boxes, tuples held, pops, uncovered stops
     d_[:hb_scores] = get(d_, :hb_scores, 0.0) + 1
     d_[:hb_tuples] = get(d_, :hb_tuples, 0.0) + length(box)
     d_[:hb_pops] = get(d_, :hb_pops, 0.0) + pops
+    d_[:hb_discarded] = get(d_, :hb_discarded, 0.0) + discarded
+    d_[:hb_need] = get(d_, :hb_need, 0.0) + length(need)
     isempty(unc) || (d_[:hb_uncovered] = get(d_, :hb_uncovered, 0.0) + 1)
   end
   score = l0
   if m.opts.holdcomb == :nb
-    for (_, lT) in box
+    for (S, lT) in box
       score += lT - l0
+      tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = Int[], li = l0, term = lT - l0))
     end
   else
     U = Set{Int}()
@@ -2108,9 +2137,12 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing)
         c === nothing || (lI = log(c[1].odds[end]))
       end
       score += lT - lI
+      tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = inter, li = lI, term = lT - lI))
       union!(U, S)
     end
   end
+  tr === nothing || (push!(tr, (kind = :score, l0 = l0, score = score, pops = pops, held = length(box), discarded = discarded,
+    need = length(need))); HOLDBOX_TRACE[](tr))
   score
 end
 
@@ -4744,8 +4776,18 @@ function chain_scores_inner(m::ChainModel, st::State, key::AgendaKey, d, i, cand
       m.memo[memokey] = copy(dscores)
       return (cands, dscores)
     end
+    if m.opts.holdcheck                              # (holdcheck) the depth-first, one-extension holding box vs the chain
+      for c in eachindex(cands)
+        ch, _ = run_single(m, I[c], labels[c], priors[c], tr; tk)
+        S_, l_ = holdbox_score(m, I[c], labels[c], priors[c], tr; tk, dfsfirst = true)
+        cs_ = Int[findfirst(==(w), I[c]) for w in ch.members]
+        same = cs_ == S_ && isapprox(log(ch.odds[end]), l_; atol = 1e-9)
+        (d_ = DC_STATS[]) === nothing || (k_ = same ? :hc_same : cs_ == S_ ? :hc_sameslots : :hc_diff; d_[k_] = get(d_, k_, 0.0) + 1)
+      end
+    end
     if m.opts.holdbox > 0                            # holding box: each candidate's score from a cover by maximal tuples
-      hscores = [holdbox_score(m, I[c], labels[c], priors[c], tr; tk) for c in eachindex(cands)]
+      hscores = [(HOLDBOX_TRACE[] === nothing || (CHAIN_TRACE_CAND[] = cands[c]);
+        holdbox_score(m, I[c], labels[c], priors[c], tr; tk)) for c in eachindex(cands)]
       m.opts.stickbreak != :off && (hscores = stickbreak_scores(m, hscores, labels, nothing, tk, d.labeled))
       length(m.memo) >= MAXMEMO && empty!(m.memo)
       m.memo[memokey] = copy(hscores)

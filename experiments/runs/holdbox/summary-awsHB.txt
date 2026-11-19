@@ -1,0 +1,10 @@
+=== start Thu Nov 19 14:18:42 UTC 2026
+=== seq (15:44:54)
+recorded events in 610.4 s
+ALL         2899    0.9938  0.8782  0.7796  0.0162  1.0     
+holdbox: 443955 candidate scores -- 61.34 tuples held, 110.7 pops each, 142683 stopped uncovered
+score 4224.0 s, run 20261119-154452 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== nb (16:41:18)
+ALL         2899    0.9944  0.8662  0.7716  0.0162  1.0     
+holdbox: 443955 candidate scores -- 61.34 tuples held, 110.7 pops each, 142683 stopped uncovered
+score 3048.9 s, run 20261119-164117 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv

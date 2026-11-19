@@ -166,9 +166,12 @@ function ceiling_main(cfg)
     n = sum(a[k] for k in ks) / 1000
     println("accum context size: $(round(Int, n)) leftovers taken -- ", join(["$(String(k)[9:end]) $(round(a[k] / 1000 / n; digits = 3))" for k in ks], ", "))
   end
+  if any(k -> startswith(String(k), "hc_"), keys(a))  # holdcheck: depth-first holding box vs the greedy chain
+    println("holdcheck: ", join(["$(k) $(round(Int, a[k] / 1000))" for k in sort([k for k in keys(a) if startswith(String(k), "hc_")])], ", "))
+  end
   if haskey(a, :hb_scores)                           # holdbox: tuples held and pops per candidate score
     n_ = a[:hb_scores]
-    println("holdbox: $(round(Int, n_ / 1000)) candidate scores -- $(round(a[:hb_tuples] / n_; digits = 2)) tuples held, $(round(a[:hb_pops] / n_; digits = 1)) pops each, $(round(Int, get(a, :hb_uncovered, 0) / 1000)) stopped uncovered")
+    println("holdbox: $(round(Int, n_ / 1000)) candidate scores -- $(round(get(a, :hb_need, 0) / n_; digits = 1)) features to cover, $(round(a[:hb_tuples] / n_; digits = 2)) tuples held, $(round(get(a, :hb_discarded, 0) / n_; digits = 1)) discarded, $(round(a[:hb_pops] / n_; digits = 1)) pops each, $(round(Int, get(a, :hb_uncovered, 0) / 1000)) stopped uncovered")
   end
   if haskey(a, :ui_pending)                          # unseenindep: pending leftovers with an unseen chain feature
     println("unseenindep: $(round(Int, a[:ui_unseen] / 1000)) of $(round(Int, a[:ui_pending] / 1000)) pending leftovers measured without unseen chain features")
