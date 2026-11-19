@@ -166,6 +166,10 @@ function ceiling_main(cfg)
     n = sum(a[k] for k in ks) / 1000
     println("accum context size: $(round(Int, n)) leftovers taken -- ", join(["$(String(k)[9:end]) $(round(a[k] / 1000 / n; digits = 3))" for k in ks], ", "))
   end
+  if haskey(a, :hb_scores)                           # holdbox: tuples held and pops per candidate score
+    n_ = a[:hb_scores]
+    println("holdbox: $(round(Int, n_ / 1000)) candidate scores -- $(round(a[:hb_tuples] / n_; digits = 2)) tuples held, $(round(a[:hb_pops] / n_; digits = 1)) pops each, $(round(Int, get(a, :hb_uncovered, 0) / 1000)) stopped uncovered")
+  end
   if haskey(a, :ui_pending)                          # unseenindep: pending leftovers with an unseen chain feature
     println("unseenindep: $(round(Int, a[:ui_unseen] / 1000)) of $(round(Int, a[:ui_pending] / 1000)) pending leftovers measured without unseen chain features")
   end
