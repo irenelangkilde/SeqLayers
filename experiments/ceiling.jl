@@ -171,7 +171,7 @@ function ceiling_main(cfg)
   end
   if haskey(a, :hb_scores)                           # holdbox: tuples held and pops per candidate score
     n_ = a[:hb_scores]
-    println("holdbox: $(round(Int, n_ / 1000)) candidate scores -- $(round(get(a, :hb_need, 0) / n_; digits = 1)) features to cover, $(round(a[:hb_tuples] / n_; digits = 2)) tuples held, $(round(get(a, :hb_discarded, 0) / n_; digits = 1)) discarded, $(round(a[:hb_pops] / n_; digits = 1)) pops each, $(round(Int, get(a, :hb_uncovered, 0) / 1000)) stopped uncovered")
+    println("holdbox: $(round(Int, n_ / 1000)) candidate scores -- $(round(get(a, :hb_need, 0) / n_; digits = 1)) features to cover, $(round(get(a, :hb_merges, 0) / n_; digits = 1)) merges counted, $(round(a[:hb_tuples] / n_; digits = 2)) tuples held, $(round(get(a, :hb_discarded, 0) / n_; digits = 1)) discarded, $(round(a[:hb_pops] / n_; digits = 1)) pops each, $(round(Int, get(a, :hb_uncovered, 0) / 1000)) stopped uncovered")
   end
   if haskey(a, :ui_pending)                          # unseenindep: pending leftovers with an unseen chain feature
     println("unseenindep: $(round(Int, a[:ui_unseen] / 1000)) of $(round(Int, a[:ui_pending] / 1000)) pending leftovers measured without unseen chain features")

@@ -223,13 +223,13 @@ function print_holdbox(st, t, c, evs)
     ev.kind == :pop || continue
     j += 1
     println("       pop $j: [", names(ev.S), "]  log odds ", fmtd(ev.l), " (dev ", fmtd(ev.dev), ")  ",
-      ev.fate == :extended ? "-> kept: " * join(["+" * nm(a) * " (" * fmtd(d) * ")" for (a, d) in ev.ext], ", ") : uppercase(string(ev.fate)))
+      ev.fate == :extended ? "-> kept: " * join(["+" * join(nm.(a), " + ") * " (" * fmtd(d) * ")" for (a, d) in ev.ext], ", ") : uppercase(string(ev.fate)))
   end
   for ev in evs
     ev.kind == :uncovered && println("       uncovered at the pop cap, held alone: ", names(ev.S), "  log odds ", fmtd(ev.l))
   end
   P(l) = round(1 / (1 + exp(-l)); sigdigits = 3)     # (log odds as a probability, for reading)
-  println("       score terms ($(get(cfg, "holdcomb", "seq")); seq: largest tuples first), log odds (probability):")
+  println("       score terms ($(get(cfg, "holdcomb", "seq")); seq order: $(get(cfg, "holdorder", "held"))), log odds (probability):")
   for ev in evs
     ev.kind == :term || continue
     println("         [", names(ev.S), "]  ", fmtd(ev.l), " (", P(ev.l), ")", isempty(ev.inter) ? "" :
