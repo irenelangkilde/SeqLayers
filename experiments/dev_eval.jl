@@ -199,7 +199,7 @@
 #   holdbox      n > 0 (select=maxdev): each candidate's score from a cover of its features by maximal tuples (holding box;
 #                the n best extensions per pop go back into the queue) instead of a chain and leftovers; holdcomb nb
 #                (naive Bayes over the held tuples) | seq (each minus its overlap with the earlier ones, default)
-#   holdmerge    k > 0 (holdbox): a popped tuple is also merged with the k highest queued tuples (counted directly)
+#   holdmerge    (unused since 2026-11-19: a popped tuple merges with every other queue entry)
 #   holdorder    held (default) | dev (holdbox seq): the held tuples combined in the order boxed, or by deviation from the prior
 #   holdcheck    true (test): for every candidate, compare the depth-first, one-extension holding box with the greedy
 #                chain (same features in order, same log odds); scoring as usual

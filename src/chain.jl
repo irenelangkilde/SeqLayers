@@ -255,7 +255,7 @@ struct ChainOpts
   chainsel::Float64                               # > 0: selective shrinkage of chain steps toward their generalization, by z = deviation / SE (z0 = this)
   holdbox::Int                                    # > 0 (:maxdev): holding-box scoring with the n best extensions per pop (holdbox_score; user 2026-11-19)
   holdcheck::Bool                                 # (test) compare the depth-first one-extension holding box with the greedy chain for every candidate (DC_STATS :hc_*); scores as usual
-  holdmerge::Int                                  # holdbox: a popped tuple is also merged with the k highest queued tuples (0: singles only)
+  holdmerge::Int                                  # (unused since 2026-11-19: a popped tuple merges with every queue entry)
   holdorder::Symbol                               # holdbox seq: the held tuples in the order boxed (:held) or by deviation from the prior (:dev)
   holdcomb::Symbol                                # holdbox: :nb (naive Bayes over the held tuples) | :seq (each held tuple minus its overlap with the earlier ones)
   unseenindep::Bool                               # (accum) a leftover never seen with a chain feature is measured without it and its generalizations (independent of it; user 2026-11-18)
@@ -2007,10 +2007,11 @@ end
 """
 Holding box (holdbox = n, holdcomb = :nb | :seq; user's design 2026-11-17/19): one candidate's score from a cover of its
 features by maximal tuples, instead of a chain and leftovers.  A priority queue, ranked by |l(T) - l(prior)|, starts with
-the single features whose step from the prior reaches tau.  The top tuple T is popped and extended by every other
-supported feature a (direct counts; the step must move the log odds by tau, and pass stepsig if set): with no extension
-T goes into the holding box, else its n best extensions by |l(T + a) - l(T)| go back into the queue (each tuple set
-once); an unextendable tuple is held only if it covers a feature not yet covered (else discarded).  It stops when the box covers every feature whose own step reached tau (or the queue is empty; at most
+the single features whose step from the prior reaches tau.  The top tuple T is popped and merged with every other queue
+entry U, singleton or tuple (2026-11-19), unless T + U was generated before or lies within a held tuple; T + U is counted
+directly, its odds smoothed toward T's to pick the n best by the step from T (which must reach tau, and pass stepsig if
+set) and toward the prior for the value it is queued (and held) with.  With no extension T goes into the holding box,
+else its n best extensions go back into the queue (each set once); an unextendable tuple is held only if it covers a feature not yet covered (else discarded).  It stops when the box covers every feature whose own step reached tau (or the queue is empty; at most
 HOLDBOX_MAXPOPS pops, the queue cut to HOLDBOX_MAXQUEUE; still-uncovered features are then held alone).  Extensions
 whose feature set was already queued aren't counted.  The score: :nb  l(prior) + Σ_k (l(T_k) - l(prior)); :seq  in holdorder (:held as boxed | :dev largest deviation first), each tuple adds
 l(T_k) - l(T_k ∩ the earlier tuples' features), l(∅) = l(prior) -- each piece of evidence counted once.
@@ -2058,6 +2059,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
   dfsfirst && isempty(Q) && return (Int[], l0)
   need = Set(s for (s, d) in single if abs(d) >= m.opts.tau)
   box = Tuple{Vector{Int},Float64}[]                 # (slots, log odds) in the order held
+  heldsets = Set{Int}[]                              # (the held tuples' feature sets)
   covered = Set{Int}()
   pops, discarded = 0, 0
   current = nothing                                  # (dfsfirst) the prefix being extended depth-first
@@ -2071,50 +2073,66 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     end
     pops += 1
     Sst = replay(S)
-    # (user 2026-11-19) extensions whose feature set is already queued or done aren't counted at all; in dfsfirst every
-    # step is new
-    rest = sort!([s for s in keys(single) if !(s in S) && (dfsfirst || !(sort([S; s]) in seen))])
-    ext = Tuple{Float64,Vector{Int},Float64}[]       # (|step|, the features added in order, l(T + added))
-    if !isempty(rest)
-      for (a, e) in zip(rest, extend_all(m, Sst, depth(Sst), UInt64[Ic[s] for s in rest]))
-        y, ok = update_odds(m, e, label, Sst.odds[end])
-        ok || continue
-        m.opts.stepmin > 0 && nrec(e) < m.opts.stepmin && continue
-        abs(log(y) - lS) >= m.opts.tau || continue
-        m.opts.stepsig > 0 && step_fisher_p(m, Sst, e, label) >= m.opts.stepsig && continue
-        push!(ext, (abs(log(y) - lS), [a], log(y)))
+    ext = Tuple{Float64,Vector{Int},Float64}[]       # (|step|, the features added in order, stored log odds)
+    if dfsfirst                                      # (holdcheck) the chain's own extension: every single, sequential smoothing
+      rest = sort!([s for s in keys(single) if !(s in S)])
+      if !isempty(rest)
+        for (a, e) in zip(rest, extend_all(m, Sst, depth(Sst), UInt64[Ic[s] for s in rest]))
+          y, ok = update_odds(m, e, label, Sst.odds[end])
+          ok || continue
+          m.opts.stepmin > 0 && nrec(e) < m.opts.stepmin && continue
+          abs(log(y) - lS) >= m.opts.tau || continue
+          m.opts.stepsig > 0 && step_fisher_p(m, Sst, e, label) >= m.opts.stepsig && continue
+          push!(ext, (abs(log(y) - lS), [a], log(y)))
+        end
       end
-    end
-    # (holdmerge = k; user 2026-11-19) merges with the k highest queued tuples: T + U's features not in T, counted directly
-    # (stepped from T's state, each step supported); a set already queued or reached by a single isn't counted again
-    if m.opts.holdmerge > 0 && !dfsfirst && !isempty(Q)
-      got = Set(sort([S; x[2]]) for x in ext)
-      for j in sortperm(first.(Q); rev = true)[1:min(end, m.opts.holdmerge)]
-        add = [s for s in Q[j][2] if !(s in S)]
-        length(add) >= 2 || continue                 # (one new feature: a single extension, already scored)
+    else
+      # (user 2026-11-19) T merges with every other queue entry U, singleton or tuple -- unless T + U was generated
+      # before or adds nothing to a held tuple.  T + U is counted directly; for choosing the n best its odds are smoothed
+      # toward T's (the step from T), for the queue toward the prior (its value, whatever the path)
+      cand_ = Dict{Vector{Int},Vector{Int}}()        # merged set -> the features U adds, in U's order
+      for (_, U, _) in Q
+        add = [s for s in U if !(s in S)]
+        isempty(add) && continue
         key_ = sort([S; add])
-        (key_ in seen || key_ in got) && continue
-        push!(got, key_)
+        (key_ in seen || haskey(cand_, key_)) && continue
+        any(H -> issubset(key_, H), heldsets) && continue
+        cand_[key_] = add
+      end
+      xT = exp(lS)
+      n1_, n2_ = prefixcounts(m, Sst, label)
+      function consider!(add, c)
+        c1, c2 = c
+        n = c1 + c2
+        n >= max(m.opts.mincount, 1) || return
+        m.opts.stepmin > 0 && n < m.opts.stepmin && return
+        ysel = smoothOdds(c1, c2, xT, smoothing(m, n))
+        abs(log(ysel) - lS) >= m.opts.tau || return
+        if m.opts.stepsig > 0                       # (the merged set against T's records)
+          a_, b_ = round(Int, max(c1, 0.0)), round(Int, max(c2, 0.0))
+          fisher_p(a_, b_, max(round(Int, n1_) - a_, 0), max(round(Int, n2_) - b_, 0)) >= m.opts.stepsig && return
+        end
+        push!(ext, (abs(log(ysel) - lS), add, log(smoothOdds(c1, c2, prior, smoothing(m, n)))))
+      end
+      ones_ = [a for a in values(cand_) if length(a) == 1]
+      if !isempty(ones_)                             # one new feature: one batched count from T's state
+        for (a, e) in zip(ones_, extend_all(m, Sst, depth(Sst), UInt64[Ic[a[1]] for a in ones_]))
+          consider!(a, get(e[2], label, (0.0, 0.0)))
+        end
+      end
+      for a in values(cand_)                         # several new features: stepped from a transient copy of T's state
+        length(a) == 1 && continue
         sm = ChainState(copy(Sst.keys), copy(Sst.views), copy(Sst.sizes), copy(Sst.members), copy(Sst.odds),
-          Dict{UInt64,Float64}[], copy(Sst.cnt))           # (a transient copy of T's state; not kept)
+          Dict{UInt64,Float64}[], copy(Sst.cnt))
         ok = true
-        for s in add
+        for s in a
           e = only(extend_all(m, sm, depth(sm), [Ic[s]]))
-          y, ok = update_odds(m, e, label, sm.odds[end])
-          ok || break
-          advance!(m, sm, Ic[s], e, y)
+          c_ = get(e[2], label, (0.0, 0.0))
+          c_[1] + c_[2] >= max(m.opts.mincount, 1) || (ok = false; break)
+          advance!(m, sm, Ic[s], e, prior)
         end
         ok || continue
-        lM = log(sm.odds[end])
-        abs(lM - lS) >= m.opts.tau || continue
-        k1, k2 = get(sm.cnt[end], label, (0.0, 0.0))
-        m.opts.stepmin > 0 && k1 + k2 < m.opts.stepmin && continue
-        if m.opts.stepsig > 0                       # (the merged set against T's records)
-          n1, n2 = prefixcounts(m, Sst, label)
-          a_, b_ = round(Int, max(k1, 0.0)), round(Int, max(k2, 0.0))
-          fisher_p(a_, b_, max(round(Int, n1) - a_, 0), max(round(Int, n2) - b_, 0)) >= m.opts.stepsig && continue
-        end
-        push!(ext, (abs(lM - lS), add, lM))
+        consider!(a, get(sm.cnt[end], label, (0.0, 0.0)))
         (d_ = DC_STATS[]) === nothing || (d_[:hb_merges] = get(d_, :hb_merges, 0.0) + 1)
       end
     end
@@ -2127,6 +2145,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     if isempty(ext)                                  # maximal: held if it covers a feature not yet covered (user 2026-11-19)
       if any(s -> !(s in covered), S)
         push!(box, (S, lS))
+        push!(heldsets, Set(S))
         union!(covered, S)
         tr === nothing || push!(tr, (kind = :pop, S = S, l = lS, dev = lS - l0, ext = Tuple{Vector{Int},Float64}[], fate = :held))
       else
@@ -2173,9 +2192,14 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     for (S, lT) in box[order_]
       inter = [s for s in S if s in U]
       lI = l0
-      if !isempty(inter)
-        c = build_context(m, UInt64[Ic[s] for s in inter], label, prior, typerecs)
-        c === nothing || (lI = log(c[1].odds[end]))
+      if !isempty(inter)                             # (its counts, smoothed toward the prior like every queued set)
+        si = ChainState(prior, typerecs)
+        for s in inter
+          e = only(extend_all(m, si, depth(si), [Ic[s]]))
+          advance!(m, si, Ic[s], e, prior)
+        end
+        c1, c2 = get(si.cnt[end], label, (0.0, 0.0))
+        c1 + c2 > 0 && (lI = log(smoothOdds(c1, c2, prior, smoothing(m, c1 + c2))))
       end
       score += lT - lI
       tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = inter, li = lI, term = lT - lI))
