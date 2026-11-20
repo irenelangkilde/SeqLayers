@@ -1,0 +1,87 @@
+[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 66.7 s): 16 of 46 slots always, 423 gate values
+[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (73.7 s)
+treebanks: CHILDES, ESLSpok, EWT, GUM, GUMReddit
+train sample: 2568 sentences;  dev: 179 sentences
+dev slice: 5 docs, max_doc_sents 50, max_doc_chars 4903, dev_doc_sents 50
+recorded events in 361.9 s
+chain(select=maxdev;tau=0.1;mincount=5;leftovers=greedy;target=false;maxrestarts=2;restart=immediate;minctx=2;greedyby=odds;leftsmooth=evidence;relstrikes=2;relpool=false;ctxmode=accum;ctxattach=false;cidrop=0.0;ciorder=off;telescope=false;branches=1;combine=avg;accumwin=0;accumreset=false;driftsigma=0.0;drifttau=0.0;driftstep=0.0;distback=false;relevance=0.25;gate=0.5;redundant=true;poolsigma=0.1;poolmode=whole;poolmarginal=drop;poolkeepgen=true;poolscale=logodds)[events=gold;rootabsent;projective;headtrank;kinitems;headkin=left,right;neighbor2]  [domains=product domeps=0.0]
+
+================ "How about right here ?"
+  How           gold -> ROOT        ok
+  about         gold -> here        WRONG: predicted -> right
+  right         gold -> here        ok
+  here          gold -> How         ok
+  ?             gold -> How         ok
+
+  ---- 'about': gold head 'here', predicted 'right'
+    head properties predicted (with the attachment and all of them hidden; values are probabilities):
+      head_upos      ADV 0.575, VERB 0.268, PRON 0.153   (gold head 'here': ADV, predicted attachment 'right': ADV)
+      head_xpos      WRB 0.516, RB 0.452, NNS 0.01   (gold head 'here': RB, predicted attachment 'right': RB)
+      head_dir       right 1.0, left 0.0, root 0.0   (gold head 'here': right, predicted attachment 'right': right)
+      head_dist      1 0.996, 2 0.004, 3-5 0.0   (gold head 'here': 2, predicted attachment 'right': 1)
+      head_trank     1 1.0, 2 0.0, 3 0.0   (gold head 'here': 2, predicted attachment 'right': 1)
+      head_kinleft   grandparent 0.989, sibling 0.01, other_ancestor 0.001   (gold head 'here': grandparent, predicted attachment 'right': other_ancestor)
+      head_kinright  parent 0.931, niece/nephew 0.068, sibling 0.0   (gold head 'here': sibling, predicted attachment 'right': parent)
+    records (chosen / not) for the head 'here' (gold):
+      kin.right=sibling + cand.right_neighbor.xpos=?                                                       n 55/10   log odds +1.61
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.xpos=RB                                        n 6/0   log odds +1.79
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.basepos=R                                      n 6/0   log odds +1.79
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.upos=ADV                                       n 6/0   log odds +1.79
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.xpos=RB + cand.basepos=R                       n 6/0   log odds +1.79
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.xpos=RB + cand.upos=ADV                        n 6/0   log odds +1.79
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.basepos=R + cand.upos=ADV                      n 6/0   log odds +1.79
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.xpos=RB + cand.basepos=R + cand.upos=ADV       n 6/0   log odds +1.79
+      cand.xpos=RB                                                                                         n 577/162282   log odds -5.64
+      cand.basepos=R                                                                                       n 644/170666   log odds -5.58
+      cand.upos=ADV                                                                                        n 700/154715   log odds -5.4
+      cand.xpos=RB + cand.upos=ADV                                                                         n 563/130717   log odds -5.45
+      cand.xpos=RB + cand.basepos=R                                                                        n 577/162282   log odds -5.64
+    records (chosen / not) for the head 'right' (predicted):
+      kin.right=sibling + cand.right_neighbor.xpos=?: not present (kin.right=sibling, cand.right_neighbor.xpos=?)
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.xpos=RB: not present (kin.right=sibling, cand.right_neighbor.xpos=?)
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.basepos=R: not present (kin.right=sibling, cand.right_neighbor.xpos=?)
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.upos=ADV: not present (kin.right=sibling, cand.right_neighbor.xpos=?)
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.xpos=RB + cand.basepos=R: not present (kin.right=sibling, cand.right_neighbor.xpos=?)
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.xpos=RB + cand.upos=ADV: not present (kin.right=sibling, cand.right_neighbor.xpos=?)
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.basepos=R + cand.upos=ADV: not present (kin.right=sibling, cand.right_neighbor.xpos=?)
+      kin.right=sibling + cand.right_neighbor.xpos=? + cand.xpos=RB + cand.basepos=R + cand.upos=ADV: not present (kin.right=sibling, cand.right_neighbor.xpos=?)
+      cand.xpos=RB                                                                                         n 577/162282   log odds -5.64
+      cand.basepos=R                                                                                       n 644/170666   log odds -5.58
+      cand.upos=ADV                                                                                        n 700/154715   log odds -5.4
+      cand.xpos=RB + cand.upos=ADV                                                                         n 563/130717   log odds -5.45
+      cand.xpos=RB + cand.basepos=R                                                                        n 577/162282   log odds -5.64
+    log margins predicted - gold (log of probability ratios; > 0 favours the predicted head):  attach -4.49;  head_kinright +9.52, head_trank +8.01, head_dist +5.64, head_xpos +0.0, head_dir +0.0, head_upos +0.0, head_kinleft -6.85;  total +11.83
+    candidates: 3   (product score = log P(attach) + Σ log P(head property value): a log probability)
+
+    -- GOLD -> here:  P(attach) 0.1209 (probability), product score -26.72
+       head-property terms (probabilities): head_xpos=RB 0.452, head_dist=2 0.004, head_kinright=sibling 0.0, head_kinleft=grandparent 0.989, head_dir=right 1.0, head_upos=ADV 0.575, head_trank=2 0.0
+       prior odds 0.0146
+       chain steps (each conditioned on all the steps before it; Δ = change in log odds):
+       1. kin.right=sibling                            Δ  +3.83   odds 0.0146 -> 0.672
+       2. cand.right_neighbor.xpos=?                   Δ  +2.01   odds 0.672 -> 5.0
+       3. dep.xpos=IN                                  Δ  +0.59   odds 5.0 -> 9.0
+       chain log odds 2.2; leftovers tried 8, included 8, total correction -3.11; final log odds -0.91
+         + cand.basepos=R                        -2.003   context: kin.right=sibling, dep.right_neighbor.xpos=RB
+         + dep.len=5                             -1.598   context: kin.right=sibling, dep.right_neighbor.xpos=RB, dep.right_neighbor.right_neighbor.upos=ADV
+         + dep.right_neighbor.xpos=RB             1.439   context: kin.right=sibling
+         + dep.right_neighbor.right_neighbor.form=here  -1.048   context: kin.right=sibling, dep.right_neighbor.xpos=RB
+         + dep.form=about                         1.035   context: kin.right=sibling, dep.len=5
+         + dep.left_neighbor.upos=ADV            -0.857   context: kin.right=sibling, dep.len=5, dep.form=about
+         + dep.right_neighbor.form=right         -0.422   context: kin.right=sibling, dep.basepos=0
+         + dep.left_neighbor.xpos=WRB             0.345   context: kin.right=sibling, dep.right_neighbor.xpos=RB
+
+    -- PREDICTED -> right:  P(attach) 0.0014 (probability), product score -14.89
+       head-property terms (probabilities): head_xpos=RB 0.452, head_dist=1 0.996, head_kinright=parent 0.931, head_kinleft=other_ancestor 0.001, head_dir=right 1.0, head_upos=ADV 0.575, head_trank=1 1.0
+       prior odds 0.0146
+       chain steps (each conditioned on all the steps before it; Δ = change in log odds):
+       1. kin.right=parent                             Δ  +3.84   odds 0.0146 -> 0.677
+       2. kin.left=other_ancestor                      Δ  -3.21   odds 0.677 -> 0.0273
+       3. dep.left_neighbor.form=how                   Δ  +2.91   odds 0.0273 -> 0.5
+       4. cand.tense=0                                 Δ  +0.29   odds 0.5 -> 0.667
+       chain log odds -0.41; leftovers tried 5, included 5, total correction -5.0; final log odds -5.4
+         + cand.right_neighbor.right_neighbor.head_dir=left  -1.969   context: kin.right=parent, dep.left_neighbor.upos=ADV, cand.xpos=RB
+         + cand.left_neighbor.form=about          1.924   context: cand.xpos=RB
+         + cand.xpos=RB                          -1.905   context: kin.right=parent, dep.left_neighbor.xpos=WRB, cand.tense=0
+         + cand.left_neighbor.xpos=IN            -1.537   context: cand.xpos=RB, cand.left_neighbor.form=about
+         + cand.len=5                             -1.51   context: dep.left_neighbor.upos=ADV, cand.xpos=RB, cand.right_neighbor.right_neighbor.head_dir=left

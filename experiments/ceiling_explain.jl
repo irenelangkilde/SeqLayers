@@ -18,6 +18,8 @@
 #   tried, its odds and records, the leftover's correction there; and positive vs negative evidence summed apart.
 # sent=text: only sentences containing this text.
 # word=w (with sent): explain every token w in the sentence, whether its head is right or wrong (e.g. after a fix).
+# counts=f1;f2|f1;f3 (attachment): for the gold and predicted heads, the records (chosen / not) of each listed feature set
+#   (features by their trace names, ';' within a set, '|' between sets) -- e.g. to see how much two tuples overlap.
 # contrast=accumby:odds,ctxmode:accum: only errors a second model (these chain options overriding this run's) gets
 #   right; each wrong head is then explained under both models.
 # deprel=conj: only errors whose token has this gold deprel (the sentence's other errors are still listed).
@@ -55,6 +57,7 @@ DEFAULTS["headblame"] = "false"
 DEFAULTS["detail"] = "false"
 DEFAULTS["sent"] = ""
 DEFAULTS["word"] = ""
+DEFAULTS["counts"] = ""
 DEFAULTS["contrast"] = ""
 DEFAULTS["nopunct"] = "false"
 DEFAULTS["prodprops"] = ""
@@ -219,11 +222,15 @@ function print_holdbox(st, t, c, evs)
   sc = evs[end]
   println("       holding box: prior log odds $(fmtd(sc.l0)); $(sc.need) features to cover; $(sc.pops) pops, $(sc.held) held, $(sc.discarded) discarded")
   j = 0
+  pend = nothing                                     # (holdabsorb) the features absorbed in the next pop
   for ev in evs
+    ev.kind == :absorb && (pend = ev.added; continue)
     ev.kind == :pop || continue
     j += 1
     println("       pop $j: [", names(ev.S), "]  log odds ", fmtd(ev.l), " (dev ", fmtd(ev.dev), ")  ",
       ev.fate == :extended ? "-> kept: " * join(["+" * join(nm.(a), " + ") * " (" * fmtd(d) * ")" for (a, d) in ev.ext], ", ") : uppercase(string(ev.fate)))
+    pend === nothing || println("         (absorbed, same records: +", join(nm.(pend), ", +"), ")")
+    pend = nothing
   end
   for ev in evs
     ev.kind == :uncovered && println("       uncovered at the pop cap, held alone: ", names(ev.S), "  log odds ", fmtd(ev.l))
@@ -312,6 +319,32 @@ function explain_attach(st, t, gold, pred)
   cands = decs[1].candidates(st, t)
   items = [decs[1].items(st, t, c) for c in cands]
   slotof(c, x) = findfirst(==(x), items[findfirst(==(c), cands)])
+  if !isempty(cfg["counts"])                         # (counts=) records of listed feature sets for the gold and predicted heads
+    tk1 = S.typekey(:token, 1)
+    base1 = get(m.typerecs, tk1, Int32[])
+    for c in unique([gold, pred])
+      c in cands || continue
+      Ic = items[findfirst(==(c), cands)]
+      names_ = [slotdesc(st, t, c, sl) for sl in eachindex(Ic)]
+      p0 = S.priorodds(m, S.lpriorkey(tk1, UInt32(0)))
+      println("    records (chosen / not) for the head '$(tokname(st, c))'$(c == gold ? " (gold)" : "")$(c == pred ? " (predicted)" : ""):")
+      for set_ in split(cfg["counts"], '|')
+        fs = strip.(split(set_, ';'))
+        sls = [findfirst(==(f), names_) for f in fs]
+        if any(isnothing, sls)
+          println("      ", join(fs, " + "), ": not present (", join(fs[isnothing.(sls)], ", "), ")")
+          continue
+        end
+        St = S.ChainState(p0, base1)
+        for sl in sls
+          e = only(S.extend_all(m, St, S.depth(St), [Ic[sl]]))
+          S.advance!(m, St, Ic[sl], e, p0)
+        end
+        c1, c2 = get(St.cnt[end], UInt32(0), (0.0, 0.0))
+        println("      ", rpad(join(fs, " + "), 100), " n ", fmtn((c1, c2)), "   log odds ", c1 + c2 > 0 ? fmtd(log(S.smoothOdds(c1, c2, p0, S.smoothing(m, c1 + c2)))) : "-")
+      end
+    end
+  end
   events = Dict{Any,Any}(c => (left = Any[], final = nothing) for c in cands)
   disc = Dict{Any,Vector{Any}}(c => Any[] for c in cands)
   S.DISCARD_TRACE[] = (kind, sxs; hists = nothing) -> append!(get!(disc, S.CHAIN_TRACE_CAND[], Any[]), [(kind, sx, hists === nothing ? nothing : get(hists, sx, nothing)) for sx in sxs])
