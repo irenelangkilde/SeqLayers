@@ -1,0 +1,13 @@
+=== start Sat Nov 21 00:50:01 UTC 2026
+=== seqab2 (03:21:17)
+recorded events in 602.0 s
+ALL         2899    0.9973  0.8755  0.8065  0.0162  1.0     
+holdbox merge failures: hb_mf_dep 73836, hb_mf_genunsup 493192, hb_mf_nogen 779618, hb_mf_sep 13593, hb_mf_sup 1360239, hb_mf_tested 8404134, hb_mfail 173548815, hb_mfail_noov 89507448, hb_mfail_ov 84041367
+holdbox: 443955 candidate scores -- 13.1 features to cover, 389.1 merges counted, 36.7 features absorbed, 8.04 tuples held, 23.3 discarded, 55.5 pops each, 31035 stopped uncovered
+score 8151.5 s, run 20261121-032115 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== seqab2sig (04:37:41)
+ALL         2899    0.9983  0.8717  0.8161  0.0162  1.0     
+holdbox merge failures: hb_mf_dep 19022, hb_mf_genunsup 132965, hb_mf_nogen 281230, hb_mf_sep 2858, hb_mf_sup 436075, hb_mf_tested 1188461, hb_mfail 23800656, hb_mfail_noov 11916022, hb_mfail_ov 11884634
+holdbox: 443955 candidate scores -- 9.1 features to cover, 171.0 merges counted, 14.6 features absorbed, 5.56 tuples held, 10.2 discarded, 26.6 pops each, 6412 stopped uncovered
+score 4266.7 s, run 20261121-043739 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Sat Nov 21 04:37:41 UTC 2026
