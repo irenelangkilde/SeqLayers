@@ -12,6 +12,6 @@ T=(model=chain select=maxdev events=gold dev_sents=5 workers=1 jointmin=10000 he
   greedyby=odds leftsmooth=evidence ctxmode=accum projective=true domains=product domeps=0 headtrank=true neighbor2=true
   kinitems=true headkin=left,right relstrikes=2 maxcached=30000000 holdbox=5 holdcomb=seq holdabsorb=true nopunct=true goldfix=false
   docs=40 maxlen=16 explaintop=2)
-julia --project=experiments experiments/ceiling_explain.jl "${T[@]}" nsent=3 maxerr=16 "sent=How about right here" word=about > $OUT/trace-about-absorb.log 2>&1
-julia --project=experiments experiments/ceiling_explain.jl "${T[@]}" nsent=3 maxerr=2 > $OUT/trace-three-absorb.log 2>&1
+julia --project=experiments experiments/ceiling_explain.jl "${T[@]}" nsent=3 maxerr=16 "sent=How about right here" word=about > $OUT/trace-about-absorb2.log 2>&1
+julia --project=experiments experiments/ceiling_explain.jl "${T[@]}" nsent=3 maxerr=2 > $OUT/trace-three-absorb2.log 2>&1
 touch $OUT/done-$1

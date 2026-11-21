@@ -239,7 +239,7 @@ function print_holdbox(st, t, c, evs)
   println("       score terms ($(get(cfg, "holdcomb", "seq")); seq order: $(get(cfg, "holdorder", "held"))), log odds (probability):")
   for ev in evs
     ev.kind == :term || continue
-    println("         [", names(ev.S), "]  ", fmtd(ev.l), " (", P(ev.l), ")", isempty(ev.inter) ? "" :
+    println("         [", names(ev.S), "]", haskey(ev, :absorbed) && !isempty(ev.absorbed) ? " {absorbed: " * names(ev.absorbed) * "}" : "", "  ", fmtd(ev.l), " (", P(ev.l), ")", isempty(ev.inter) ? "" :
       "  - overlap [" * names(ev.inter) * "] " * fmtd(ev.li) * " (" * string(P(ev.li)) * ")", "  = ", fmtd(ev.term))
   end
   println("       score: log odds ", fmtd(sc.score), " (probability ", P(sc.score), "; prior ", P(sc.l0), ")")

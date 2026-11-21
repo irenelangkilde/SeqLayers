@@ -2044,7 +2044,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     st
   end
   single = Dict{Int,Float64}()
-  Q = Tuple{Float64,Vector{Int},Float64}[]           # (|l(T) - l(prior)|, slots in order, l(T))
+  Q = Tuple{Float64,Vector{Int},Float64,Vector{Int}}[]   # (|l(T) - l(prior)|, slots in order, l(T), its absorbed slots)
   seen = Set{Vector{Int}}()
   for (s, e) in zip(slots, extend_all(m, st0, 0, present_items(Ic, slots)))
     y, ok = update_odds(m, e, label, prior)
@@ -2054,12 +2054,12 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     d = log(y) - l0
     single[s] = d
     abs(d) >= m.opts.tau || continue
-    push!(Q, (abs(d), [s], log(y)))
+    push!(Q, (abs(d), [s], log(y), Int[]))
     push!(seen, [s])
   end
   dfsfirst && isempty(Q) && return (Int[], l0)
   need = Set(s for (s, d) in single if abs(d) >= m.opts.tau)
-  box = Tuple{Vector{Int},Float64}[]                 # (slots, log odds) in the order held
+  box = Tuple{Vector{Int},Float64,Vector{Int}}[]     # (slots, log odds, absorbed slots) in the order held
   heldsets = Set{Int}[]                              # (the held tuples' feature sets)
   covered = Set{Int}()
   pops, discarded = 0, 0
@@ -2067,10 +2067,11 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
   while (current !== nothing || !isempty(Q)) && (dfsfirst || !issubset(need, covered)) && pops < HOLDBOX_MAXPOPS
     if current === nothing
       i = argmax(first.(Q))
-      _, S, lS = Q[i]
+      _, S, lS, A = Q[i]
       deleteat!(Q, i)
     else
       S, lS = current
+      A = Int[]
     end
     pops += 1
     Sst = replay(S)
@@ -2094,7 +2095,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       absorbed = Int[]                               # (holdabsorb) features with the same records as T
       cand_ = Dict{Vector{Int},Vector{Int}}()        # merged set -> the features U adds, in U's order
       candU_ = Dict{Vector{Int},Vector{Int}}()       # (separator diagnostic) merged set -> U
-      for (_, U, _) in Q
+      for (_, U, _, _) in Q
         add = [s for s in U if !(s in S)]
         isempty(add) && continue
         key_ = sort([S; add])
@@ -2149,6 +2150,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       end
       if !isempty(absorbed)                          # (holdabsorb) T grows by them at the same value; its extensions
         S = [S; absorbed]                            # keep their counts (absorbed features restrict no record)
+        A = [A; absorbed]
         ext = [x for x in map(x -> (x[1], [s_ for s_ in x[2] if !(s_ in absorbed)], x[3]), ext) if !isempty(x[2])]
         push!(seen, sort(S))
         (d_ = DC_STATS[]) === nothing || (d_[:hb_absorbed] = get(d_, :hb_absorbed, 0.0) + length(absorbed))
@@ -2163,7 +2165,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     end
     if isempty(ext)                                  # maximal: held if it covers a feature not yet covered (user 2026-11-19)
       if any(s -> !(s in covered), S)
-        push!(box, (S, lS))
+        push!(box, (S, lS, A))
         push!(heldsets, Set(S))
         union!(covered, S)
         tr === nothing || push!(tr, (kind = :pop, S = S, l = lS, dev = lS - l0, ext = Tuple{Vector{Int},Float64}[], fate = :held))
@@ -2178,7 +2180,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       key_ = sort([S; add])
       key_ in seen && continue
       push!(seen, key_)
-      push!(Q, (abs(la - l0), [S; add], la))
+      push!(Q, (abs(la - l0), [S; add], la, copy(A)))
       push!(kept, (add, la - lS))
     end
     tr === nothing || push!(tr, (kind = :pop, S = S, l = lS, dev = lS - l0, ext = kept, fate = :extended))
@@ -2187,7 +2189,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
   dfsfirst && return current === nothing ? (Int[], l0) : current   # (pop cap reached mid-chain)
   unc = setdiff(need, covered)                       # (cap reached) uncovered features as single-feature tuples
   for s in sort!(collect(unc))
-    push!(box, ([s], l0 + single[s]))
+    push!(box, ([s], l0 + single[s], Int[]))
     tr === nothing || push!(tr, (kind = :uncovered, S = [s], l = l0 + single[s]))
   end
   if (d_ = DC_STATS[]) !== nothing                   # (decision stats) boxes, tuples held, pops, uncovered stops
@@ -2200,15 +2202,18 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
   end
   score = l0
   if m.opts.holdcomb == :nb
-    for (S, lT) in box
+    for (S, lT, _) in box
       score += lT - l0
       tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = Int[], li = l0, term = lT - l0))
     end
   else
     U = Set{Int}()
     # (holdorder; user 2026-11-19) :held -- in the order boxed; :dev -- largest deviation from the prior first
-    order_ = m.opts.holdorder == :dev ? sortperm([-abs(lT - l0) for (_, lT) in box]; alg = Base.Sort.DEFAULT_STABLE) : collect(eachindex(box))
-    for (S, lT) in box[order_]
+    order_ = m.opts.holdorder == :dev ? sortperm([-abs(lT - l0) for (_, lT, _) in box]; alg = Base.Sort.DEFAULT_STABLE) : collect(eachindex(box))
+    # (2026-11-20) the overlap uses the tuples' core features only: absorbed ones (same records as their tuple) cover
+    # but carry no evidence of their own, so they don't enter overlaps
+    for (Sfull, lT, A) in box[order_]
+      S = [s for s in Sfull if !(s in A)]
       inter = [s for s in S if s in U]
       lI = l0
       if !isempty(inter)                             # (its counts, smoothed toward the prior like every queued set)
@@ -2221,7 +2226,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
         c1 + c2 > 0 && (lI = log(smoothOdds(c1, c2, prior, smoothing(m, c1 + c2))))
       end
       score += lT - lI
-      tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = inter, li = lI, term = lT - lI))
+      tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = inter, li = lI, term = lT - lI, absorbed = A))
       union!(U, S)
     end
   end
