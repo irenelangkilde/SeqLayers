@@ -18,7 +18,7 @@ echo "=== start $(date)" > $OUT/summary-$TAG.txt
 for c in "$@"; do
   n=holdbox_${c%%=*}
   julia --project=experiments experiments/ceiling.jl "${COMMON[@]}" workers=6 $(echo "${c#*=}" | tr ',' ' ') note=$n > $OUT/$n.log 2>&1
-  { echo "=== ${c%%=*} ($(date '+%T'))"; grep -E '^ALL|^score|recorded|ERROR|holdbox' $OUT/$n.log; } >> $OUT/summary-$TAG.txt
+  { echo "=== ${c%%=*} ($(date '+%T'))"; grep -E '^ALL|^score|recorded|ERROR|holdbox|holdsep|holdcond' $OUT/$n.log; } >> $OUT/summary-$TAG.txt
 done
 echo "=== all done $(date)" >> $OUT/summary-$TAG.txt
 touch $OUT/done-$TAG

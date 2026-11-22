@@ -105,6 +105,12 @@ function ceiling_main(cfg)
   end
   cfg["dcstats"] == "true" && Distributed.remotecall_eval(Main, workers(), :(SeqLayers.DC_STATS[] = Dict{Symbol,Float64}()))
   cfg["sepdiag"] > 0 && Distributed.remotecall_eval(Main, workers(), :(SeqLayers.SEPDIAG[] = $(cfg["sepdiag"])))
+  if cfg["holdsep"] == "learned"                    # the learned separator table (experiments/sep_table.jl)
+    stp = joinpath(dirname(s.recipe[1]), "sep_table.jls")
+    isfile(stp) || error("holdsep=learned: no $stp (run experiments/sep_table.jl with the same options)")
+    stab = deserialize(stp)
+    Distributed.remotecall_eval(Main, workers(), :(SeqLayers.SEP_TABLE[] = $stab))
+  end
   t1 = time()
   order = sortperm(devdocs; by = p -> length(p[2].text), rev = true)
   scoretags = cfg["tags"] == "true"
@@ -169,6 +175,10 @@ function ceiling_main(cfg)
   if any(k -> startswith(String(k), "hc_"), keys(a))  # holdcheck: depth-first holding box vs the greedy chain
     println("holdcheck: ", join(["$(k) $(round(Int, a[k] / 1000))" for k in sort([k for k in keys(a) if startswith(String(k), "hc_")])], ", "))
   end
+  get(a, :hb_sep_est, 0) + get(a, :hb_sep_none, 0) + get(a, :hb_sep_unsup, 0) > 0 &&
+    println("holdsep: $(round(Int, get(a, :hb_sep_est, 0) / 1000)) merges estimated through a learned separator, $(round(Int, get(a, :hb_sep_none, 0) / 1000)) without a separator better than independence and tau, $(round(Int, get(a, :hb_sep_unsup, 0) / 1000)) with an unsupported side; ",
+      join(["$(k) $(round(Int, a[k] / 1000))" for k in (:hb_sep_nonew, :hb_sep_noent, :hb_sep_overtau, :hb_sep_seen, :hb_sep_small) if haskey(a, k)], ", "))
+  haskey(a, :hb_grown) && println("holdcond grow: $(round(Int, a[:hb_grown] / 1000)) conditioning sets grown, by $(round(a[:hb_grownby] / a[:hb_grown]; digits = 2)) features each")
   if haskey(a, :hb_mfail)                            # holdbox separator diagnostic: unsupported merges (counts)
     println("holdbox merge failures: ", join(["$(k) $(round(Int, a[k] / 1000))" for k in sort([k for k in keys(a) if startswith(String(k), "hb_mf")])], ", "))
   end

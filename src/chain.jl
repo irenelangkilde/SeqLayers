@@ -256,6 +256,9 @@ struct ChainOpts
   holdbox::Int                                    # > 0 (:maxdev): holding-box scoring with the n best extensions per pop (holdbox_score; user 2026-11-19)
   holdcheck::Bool                                 # (test) compare the depth-first one-extension holding box with the greedy chain for every candidate (DC_STATS :hc_*); scores as usual
   holdmerge::Int                                  # (unused since 2026-11-19: a popped tuple merges with every queue entry)
+  holdsep::Symbol                                 # holdbox: :off | :learned -- an unsupported merge estimated through the separator the table finds best (SEP_TABLE; user 2026-11-21)
+  holdsepq::Float64                               # holdsep: the separator's mean junction error must be below this (0: tau; Inf: only below independence's)
+  holdcond::Symbol                                # holdbox seq: :overlap (new features given the overlap) | :grow (given the overlap grown by counted features while supported; user 2026-11-21)
   holdabsorb::Bool                                # holdbox: a merge with exactly T's records joins T (its features covered with T, no new tuple; user 2026-11-20)
   holdorder::Symbol                               # holdbox seq: the held tuples in the order boxed (:held) or by deviation from the prior (:dev)
   holdcomb::Symbol                                # holdbox: :nb (naive Bayes over the held tuples) | :seq (each held tuple minus its overlap with the earlier ones)
@@ -377,7 +380,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   maxctx = typemax(Int), relevance = 0.0, poolm = 0, poolsample = 20_000, poollam = 0.0, poolgain = 0.1,
   pairscore = :total, pairfilter = true, group = false, gate = 0.0, redundant = false, ctxsize = :min,
   stepscore = :abs, lockstep = :none, contest = false, pickfewest = 0, pairsteps = false, pairsfirst = false, poolsigma = 0.0,
-  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0, unseenindep = false, holdbox = 0, holdcomb = :seq, holdcheck = false, holdmerge = 0, holdorder = :held, holdabsorb = false)
+  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0, unseenindep = false, holdbox = 0, holdcomb = :seq, holdcheck = false, holdmerge = 0, holdorder = :held, holdabsorb = false, holdsep = :off, holdsepq = 0.0, holdcond = :overlap)
   select in (:maxdev, :avglogodds, :clr_mean_abs, :clr_rms, :maxpos, :maxabsscore, :maxposneg) || error("unknown select $select")
   leftovers in (:none, :marginal, :backoff, :backoff1, :greedy) || error("unknown leftovers $leftovers")
   greedyby in (:correction, :odds, :dep, :depcorr, :mindev) || error("unknown greedyby $greedyby")
@@ -395,6 +398,8 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   nchains >= 1 || error("nchains: at least 1")
   forkthin > 0 && forkcap <= 0 && error("forkthin: needs forkcap > 0")
   relstrikes > 0 && (ctxmode != :accum || interleave) && error("relstrikes: ctxmode :accum, no interleave")
+  holdsep in (:off, :learned) || error("unknown holdsep $holdsep (use :off or :learned)")
+  holdcond in (:overlap, :grow) || error("unknown holdcond $holdcond (use :overlap or :grow)")
   holdorder in (:held, :dev) || error("unknown holdorder $holdorder (use :held or :dev)")
   holdcomb in (:nb, :seq) || error("unknown holdcomb $holdcomb (use :nb or :seq)")
   tuplesearch in (:off, :i, :ii) || error("unknown tuplesearch $tuplesearch (use :off, :i or :ii)")
@@ -478,7 +483,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
     typerecs, itemcount, itemtype, postings, keepfrac, prior,
     ChainOpts(select, tau, mincount, leftovers, target, maxrestarts, restart, screen, screenby, sample, climbleft,
       minctx, greedyby, maxctx, relevance, poolm, pairscore, pairfilter, gate, redundant, ctxsize == :chain, stepscore,
-      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, holdbox, holdcheck, holdmerge, holdabsorb, holdorder, holdcomb, unseenindep, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
+      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, holdbox, holdcheck, holdmerge, holdsep, holdsepq, holdcond, holdabsorb, holdorder, holdcomb, unseenindep, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
     Dict{UInt64,Tuple{Entry,Int}}(), 0, maxcached, Dict{UInt64,Vector{Float64}}(),
     Set{UInt64}(), Dict{UInt64,LabelCounts}(), Dict{UInt64,LabelCounts}(), Set{UInt64}(),
     Dict{UInt64,Climb}(), Dict{UInt64,Tuple{UInt64,UInt32}}(), zeros(Int32, length(counts)), zeros(Int8, length(counts)),
@@ -2060,6 +2065,21 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
   dfsfirst && isempty(Q) && return (Int[], l0)
   need = Set(s for (s, d) in single if abs(d) >= m.opts.tau)
   box = Tuple{Vector{Int},Float64,Vector{Int}}[]     # (slots, log odds, absorbed slots) in the order held
+  estkeys = Set{Vector{Int}}()                       # (holdsep) tuples whose value is a separator estimate, not counts
+  # a slot set's counts (chosen, not) from the prior, feature by feature; nothing if a step has no record
+  function setcounts(xs)
+    isempty(xs) && return nothing
+    st = ChainState(prior, typerecs)
+    for s_ in xs
+      e_ = only(extend_all(m, st, depth(st), [Ic[s_]]))
+      c_ = get(e_[2], label, (0.0, 0.0))
+      c_[1] + c_[2] > 0 || return nothing
+      advance!(m, st, Ic[s_], e_, prior)
+    end
+    get(st.cnt[end], label, (0.0, 0.0))
+  end
+  lprior_(c) = log(smoothOdds(c[1], c[2], prior, smoothing(m, c[1] + c[2])))
+  stab = m.opts.holdsep == :learned && SEP_TABLE[] !== nothing && tk !== nothing ? get(SEP_TABLE[], tk, nothing) : nothing
   heldsets = Set{Int}[]                              # (the held tuples' feature sets)
   covered = Set{Int}()
   pops, discarded = 0, 0
@@ -2074,8 +2094,9 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       A = Int[]
     end
     pops += 1
-    Sst = replay(S)
-    ext = Tuple{Float64,Vector{Int},Float64}[]       # (|step|, the features added in order, stored log odds)
+    isest = !dfsfirst && sort(S) in estkeys            # (holdsep) an estimated tuple has no counts to merge from
+    Sst = isest ? st0 : replay(S)
+    ext = Tuple{Float64,Vector{Int},Float64,Bool}[]  # (|step|, the features added in order, stored log odds, estimated?)
     if dfsfirst                                      # (holdcheck) the chain's own extension: every single, sequential smoothing
       rest = sort!([s for s in keys(single) if !(s in S)])
       if !isempty(rest)
@@ -2085,10 +2106,10 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
           m.opts.stepmin > 0 && nrec(e) < m.opts.stepmin && continue
           abs(log(y) - lS) >= m.opts.tau || continue
           m.opts.stepsig > 0 && step_fisher_p(m, Sst, e, label) >= m.opts.stepsig && continue
-          push!(ext, (abs(log(y) - lS), [a], log(y)))
+          push!(ext, (abs(log(y) - lS), [a], log(y), false))
         end
       end
-    else
+    elseif !isest
       # (user 2026-11-19) T merges with every other queue entry U, singleton or tuple -- unless T + U was generated
       # before or adds nothing to a held tuple.  T + U is counted directly; for choosing the n best its odds are smoothed
       # toward T's (the step from T), for the queue toward the prior (its value, whatever the path)
@@ -2106,6 +2127,46 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       end
       xT = exp(lS)
       n1_, n2_ = prefixcounts(m, Sst, label)
+      # (holdsep = :learned; user 2026-11-21) an unsupported merge T + U estimated through the separator slot C the table
+      # finds best for the pairs of new features x in T - U, y in U - T (lowest mean junction error, below tau and below
+      # independence's): l(T + U + C) ~ l(T + C) + l(U + C) - l(C), each from counts toward the prior; else none
+      function sepmerge!(U)
+        stab === nothing && return
+        xs = [x for x in S if !(x in U)]
+        ys = [y for y in U if !(y in S)]
+        (isempty(xs) || isempty(ys)) && (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_nonew] = get(d_, :hb_sep_nonew, 0.0) + 1)); return)
+        ents = [ent for x in xs for y in ys
+                for ent in (get(stab, (Int16(min(x, y)), Int16(max(x, y))), nothing),) if ent !== nothing]
+        isempty(ents) && (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_noent] = get(d_, :hb_sep_noent, 0.0) + 1)); return)
+        q0 = sum(ent[1] for ent in ents) / length(ents)
+        cs = Set{Int}(Int(sl) for ent in ents for (sl, _, _) in ent[3])
+        best, bq = 0, Inf
+        for c in cs
+          (Ic[c] == ABSENT || c in xs || c in ys) && continue
+          # (a separator the table lacks for a pair counts as no better than independence there)
+          q = sum((i_ = findfirst(t -> Int(t[1]) == c, ent[3])) === nothing ? ent[1] : ent[3][i_][2] for ent in ents) / length(ents)
+          q < bq && ((best, bq) = (c, q))
+        end
+        if best == 0 || bq >= q0 || bq >= (m.opts.holdsepq > 0 ? m.opts.holdsepq : m.opts.tau)
+          (d_ = DC_STATS[]) === nothing || (d_[:hb_sep_none] = get(d_, :hb_sep_none, 0.0) + 1)
+          best != 0 && bq < q0 && ((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_overtau] = get(d_, :hb_sep_overtau, 0.0) + 1))        # (better than independence, but not below tau)
+          return
+        end
+        cTC = best in S ? prefixcounts(m, Sst, label) : setcounts([S; best])
+        cUC = best in U ? setcounts(U) : setcounts([U; best])
+        cC = setcounts([best])
+        if any(c -> c === nothing || c[1] + c[2] < max(m.opts.mincount, 1), (cTC, cUC, cC))
+          (d_ = DC_STATS[]) === nothing || (d_[:hb_sep_unsup] = get(d_, :hb_sep_unsup, 0.0) + 1)
+          return
+        end
+        lM = lprior_(cTC) + lprior_(cUC) - lprior_(cC)
+        addM = (best in S || best in ys) ? ys : [ys; best]
+        sort([S; addM]) in seen && (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_seen] = get(d_, :hb_sep_seen, 0.0) + 1)); return)
+        abs(lM - lS) >= m.opts.tau || (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_small] = get(d_, :hb_sep_small, 0.0) + 1)); return)
+        push!(ext, (abs(lM - lS), addM, lM, true))
+        tr === nothing || push!(tr, (kind = :sepest, S = sort([S; addM]), C = best, lTC = lprior_(cTC), lUC = lprior_(cUC), lC = lprior_(cC), l = lM))
+        (d_ = DC_STATS[]) === nothing || (d_[:hb_sep_est] = get(d_, :hb_sep_est, 0.0) + 1)
+      end
       function consider!(add, c)
         c1, c2 = c
         n = c1 + c2
@@ -2117,7 +2178,8 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
           end
           return
         end
-        n >= max(m.opts.mincount, 1) || (merge_fail_diag(m, Ic, S, candU_[sort([S; add])], label, prior, typerecs, tk); return)
+        n >= max(m.opts.mincount, 1) || (merge_fail_diag(m, Ic, S, candU_[sort([S; add])], label, prior, typerecs, tk);
+          sepmerge!(candU_[sort([S; add])]); return)
         m.opts.stepmin > 0 && n < m.opts.stepmin && return
         ysel = smoothOdds(c1, c2, xT, smoothing(m, n))
         abs(log(ysel) - lS) >= m.opts.tau || return
@@ -2125,7 +2187,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
           a_, b_ = round(Int, max(c1, 0.0)), round(Int, max(c2, 0.0))
           fisher_p(a_, b_, max(round(Int, n1_) - a_, 0), max(round(Int, n2_) - b_, 0)) >= m.opts.stepsig && return
         end
-        push!(ext, (abs(log(ysel) - lS), add, log(smoothOdds(c1, c2, prior, smoothing(m, n)))))
+        push!(ext, (abs(log(ysel) - lS), add, log(smoothOdds(c1, c2, prior, smoothing(m, n))), false))
       end
       ones_ = [a for a in values(cand_) if length(a) == 1]
       if !isempty(ones_)                             # one new feature: one batched count from T's state
@@ -2144,14 +2206,14 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
           c_[1] + c_[2] >= max(m.opts.mincount, 1) || (ok = false; break)
           advance!(m, sm, Ic[s], e, prior)
         end
-        ok || (merge_fail_diag(m, Ic, S, candU_[sort([S; a])], label, prior, typerecs, tk); continue)
+        ok || (merge_fail_diag(m, Ic, S, candU_[sort([S; a])], label, prior, typerecs, tk); sepmerge!(candU_[sort([S; a])]); continue)
         consider!(a, get(sm.cnt[end], label, (0.0, 0.0)))
         (d_ = DC_STATS[]) === nothing || (d_[:hb_merges] = get(d_, :hb_merges, 0.0) + 1)
       end
       if !isempty(absorbed)                          # (holdabsorb) T grows by them at the same value; its extensions
         S = [S; absorbed]                            # keep their counts (absorbed features restrict no record)
         A = [A; absorbed]
-        ext = [x for x in map(x -> (x[1], [s_ for s_ in x[2] if !(s_ in absorbed)], x[3]), ext) if !isempty(x[2])]
+        ext = [x for x in map(x -> (x[1], [s_ for s_ in x[2] if !(s_ in absorbed)], x[3], x[4]), ext) if !isempty(x[2])]
         push!(seen, sort(S))
         (d_ = DC_STATS[]) === nothing || (d_[:hb_absorbed] = get(d_, :hb_absorbed, 0.0) + length(absorbed))
         tr === nothing || push!(tr, (kind = :absorb, S = S, added = copy(absorbed)))
@@ -2176,10 +2238,11 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       continue
     end
     kept = Tuple{Vector{Int},Float64}[]
-    for (_, add, la) in ext[1:min(end, m.opts.holdbox)]
+    for (_, add, la, est) in ext[1:min(end, m.opts.holdbox)]
       key_ = sort([S; add])
       key_ in seen && continue
       push!(seen, key_)
+      est && push!(estkeys, key_)
       push!(Q, (abs(la - l0), [S; add], la, copy(A)))
       push!(kept, (add, la - lS))
     end
@@ -2215,6 +2278,35 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     for (Sfull, lT, A) in box[order_]
       S = [s for s in Sfull if !(s in A)]
       inter = [s for s in S if s in U]
+      new_ = [s for s in S if !(s in U)]
+      if m.opts.holdcond == :grow && !(sort(Sfull) in estkeys) && !isempty(new_) && length(inter) < length(U)
+        # (holdcond = :grow; user 2026-11-21) the new features conditioned on the overlap grown, feature by feature, by
+        # the counted features that keep the set supported (the most records first) -- the leftovers' discipline
+        C = copy(inter)
+        stCN = replay([C; new_])
+        while true
+          cc_ = [c for c in U if !(c in S) && !(c in C)]
+          isempty(cc_) && break
+          bestc, bn = 0, -1.0
+          for (c, e_) in zip(cc_, extend_all(m, stCN, depth(stCN), UInt64[Ic[c] for c in cc_]))
+            k_ = nrec(e_)
+            k_ >= max(m.opts.mincount, 1) && k_ > bn && ((bestc, bn) = (c, k_))
+          end
+          bestc == 0 && break
+          push!(C, bestc)
+          advance!(m, stCN, Ic[bestc], only(extend_all(m, stCN, depth(stCN), [Ic[bestc]])), prior)
+        end
+        cCc = length(C) > length(inter) ? setcounts(C) : nothing
+        if cCc !== nothing && cCc[1] + cCc[2] > 0
+          lCN, lCC = lprior_(get(stCN.cnt[end], label, (0.0, 0.0))), lprior_(cCc)
+          score += lCN - lCC
+          (d_ = DC_STATS[]) === nothing || (d_[:hb_grown] = get(d_, :hb_grown, 0.0) + 1;
+            d_[:hb_grownby] = get(d_, :hb_grownby, 0.0) + length(C) - length(inter))
+          tr === nothing || push!(tr, (kind = :term, S = S, l = lCN, inter = C, li = lCC, term = lCN - lCC, absorbed = A))
+          union!(U, S)
+          continue
+        end
+      end
       lI = l0
       if !isempty(inter)                             # (its counts, smoothed toward the prior like every queued set)
         si = ChainState(prior, typerecs)
@@ -4375,6 +4467,103 @@ function combine_contexts(mode::Symbol, ctxs, xcorr)
   λ = vavg / (vavg + vie)                            # the inclusion-exclusion estimate's share
   λ * ie + (1 - λ) * avg
 end
+
+"""
+Separator table (user 2026-11-21) for decision type `tk` (attachment-style records): for each slot pair (A, B), how well
+each candidate separator slot S in `seps` makes them independent, from a sample of `sample` records -- Q(A, B | S) = the
+mean |l(a, b, s) - l(a, s) - l(b, s) + l(s)| over value combinations (a, b, s) with at least `minw` records in the sample
+(weighted by their records; each l the log odds of the choice, smoothed one count toward the prior): the error the
+junction estimate l(T + U + S) ~ l(T + S) + l(U + S) - l(S) would make, averaged over what was seen -- and the same
+without a separator, Q0(A, B) = mean |l(a, b) - l(a) - l(b) + l(prior)|.  Returns (A, B) (A < B) =>
+(q0, w0, [(S, q, w)] sorted by q); `nothing` for types without attachment-style records.  (2026-11-21) A separator is
+listed for a pair only if its supported combinations carry at least `mincover` of the pair's supported weight w0 -- a
+specific separator (a form) otherwise leaves a few self-selected combinations whose small error says nothing.
+"""
+function sep_table(m::ChainModel, tk::UInt64, seps::Vector{Int}; sample = 20_000, minw = 20, mincover = 0.5)
+  recs = get(m.typerecs, tk, Int32[])
+  isempty(recs) && return nothing
+  n = Int(m.recs[recs[1]].n)
+  all(j -> m.recs[j].label == 0 && m.lsid[j] == 0 && m.recs[j].n == n, recs) || return nothing
+  rs = recs[1:max(1, length(recs) ÷ sample):end]
+  p0 = priorodds(m, lpriorkey(tk, UInt32(0)))
+  lo(c) = log(smoothOdds(Float64(c[1]), Float64(c[2]), p0))
+  add(d, k, ch) = (c = get(d, k, (Int32(0), Int32(0))); d[k] = ch ? (c[1] + Int32(1), c[2]) : (c[1], c[2] + Int32(1)))
+  val(r, s) = m.ids[r.start+s-1]
+  # no separator: pairs and singles
+  one = Dict{Tuple{Int16,Int32},Tuple{Int32,Int32}}()
+  two = Dict{NTuple{4,Int32},Tuple{Int32,Int32}}()
+  for j in rs
+    r = m.recs[j]
+    ch = r.chosen == 1
+    for A in 1:n
+      a = val(r, A)
+      a == 0 && continue
+      add(one, (Int16(A), a), ch)
+      for B in A+1:n
+        b = val(r, B)
+        b == 0 && continue
+        add(two, (Int32(A), Int32(B), a, b), ch)
+      end
+    end
+  end
+  q0 = Dict{Tuple{Int16,Int16},Tuple{Float64,Float64}}()
+  for ((A, B, a, b), c) in two
+    w = c[1] + c[2]
+    w >= minw || continue
+    d = abs(lo(c) - lo(one[(Int16(A), a)]) - lo(one[(Int16(B), b)]) + log(p0))
+    k = (Int16(A), Int16(B))
+    (sw, sd) = get(q0, k, (0.0, 0.0))
+    q0[k] = (sw + w, sd + w * d)
+  end
+  out = Dict{Tuple{Int16,Int16},Tuple{Float64,Float64,Vector{Tuple{Int16,Float64,Float64}}}}()
+  for (k, (w, d)) in q0
+    out[k] = (d / w, w, Tuple{Int16,Float64,Float64}[])
+  end
+  # each separator S: the triples, and the pairs and single with s
+  for S in seps
+    sv = Dict{Int32,Tuple{Int32,Int32}}()
+    as_ = Dict{Tuple{Int16,Int32,Int32},Tuple{Int32,Int32}}()
+    abs_ = Dict{NTuple{5,Int32},Tuple{Int32,Int32}}()
+    for j in rs
+      r = m.recs[j]
+      s_ = val(r, S)
+      s_ == 0 && continue
+      ch = r.chosen == 1
+      add(sv, s_, ch)
+      for A in 1:n
+        A == S && continue
+        a = val(r, A)
+        a == 0 && continue
+        add(as_, (Int16(A), a, s_), ch)
+        for B in A+1:n
+          (B == S || !haskey(out, (Int16(A), Int16(B)))) && continue
+          b = val(r, B)
+          b == 0 && continue
+          add(abs_, (Int32(A), Int32(B), a, b, s_), ch)
+        end
+      end
+    end
+    qs = Dict{Tuple{Int16,Int16},Tuple{Float64,Float64}}()
+    for ((A, B, a, b, s_), c) in abs_
+      w = c[1] + c[2]
+      w >= minw || continue
+      d = abs(lo(c) - lo(as_[(Int16(A), a, s_)]) - lo(as_[(Int16(B), b, s_)]) + lo(sv[s_]))
+      k = (Int16(A), Int16(B))
+      (sw, sd) = get(qs, k, (0.0, 0.0))
+      qs[k] = (sw + w, sd + w * d)
+    end
+    for (k, (w, d)) in qs
+      w >= mincover * out[k][2] && push!(out[k][3], (Int16(S), d / w, w))
+    end
+  end
+  for v in values(out)
+    sort!(v[3]; by = x -> x[2])
+  end
+  out
+end
+
+"(holdsep = :learned) the separator tables, decision type -> sep_table's result (experiments/sep_table.jl; set by dev_eval)."
+const SEP_TABLE = Ref{Any}(nothing)
 
 """
 Pairwise conditional independence for decision type `tk` (attachment-style records: one per candidate):

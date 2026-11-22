@@ -1,0 +1,23 @@
+[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 53.9 s): 16 of 46 slots always, 423 gate values
+[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (63.1 s)
+treebanks: CHILDES, ESLSpok, EWT, GUM, GUMReddit
+train sample: 2568 sentences;  dev: 179 sentences
+dev slice: 5 docs, max_doc_sents 50, max_doc_chars 4903, dev_doc_sents 50
+recorded events in 338.6 s
+separator candidates (32): distance, direction, dep.form, cand.form, dep.caps, cand.caps, dep.len, cand.len, dep.left_neighbor.form, cand.left_neighbor.form, dep.right_neighbor.form, cand.right_neighbor.form, dep.upos, cand.upos, dep.xpos, cand.xpos, dep.basepos, cand.basepos, dep.number, cand.number, dep.person, cand.person, dep.tense, cand.tense, dep.left_neighbor.upos, cand.left_neighbor.upos, dep.right_neighbor.upos, cand.right_neighbor.upos, dep.left_neighbor.xpos, cand.left_neighbor.xpos, dep.right_neighbor.xpos, cand.right_neighbor.xpos
+1035 slot pairs with supported value pairs, 23.0 s
+pairs where the best separator beats independence: 1031 of 1035
+  cand.form x item2                                            Q0 3.139 -> cand.xpos 0.289 (weight 2915)
+  cand.form x cand.right_neighbor.right_neighbor.form          Q0 2.83 -> cand.left_neighbor.xpos 0.225 (weight 53)
+  distance x cand.form                                         Q0 2.765 -> cand.xpos 0.175 (weight 2552)
+  cand.form x item1                                            Q0 2.528 -> dep.left_neighbor.form 0.031 (weight 31)
+  cand.form x cand.basepos                                     Q0 2.383 -> cand.xpos 0.0 (weight 4534)
+  cand.left_neighbor.left_neighbor.form x item2                Q0 2.257 -> dep.right_neighbor.form 0.079 (weight 24)
+  cand.form x cand.upos                                        Q0 2.135 -> dep.right_neighbor.form 0.072 (weight 148)
+  cand.xpos x item2                                            Q0 2.09 -> cand.form 0.031 (weight 2915)
+  dep.left_neighbor.left_neighbor.form x item2                 Q0 2.246 -> cand.left_neighbor.form 0.238 (weight 22)
+  cand.left_neighbor.form x item2                              Q0 2.451 -> cand.form 0.455 (weight 150)
+  cand.right_neighbor.right_neighbor.form x item2              Q0 2.431 -> cand.form 0.481 (weight 93)
+  cand.right_neighbor.right_neighbor.form x item1              Q0 1.959 -> dep.left_neighbor.form 0.031 (weight 27)
+→ /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/work/train500-CHILDES+ESLSpok+EWT+GUM+GUMReddit-gold-rootabs-htrank-kin-hkinleftright-nn2/sep_table.jls

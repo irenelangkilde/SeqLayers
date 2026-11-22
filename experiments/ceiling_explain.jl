@@ -57,6 +57,7 @@ DEFAULTS["headblame"] = "false"
 DEFAULTS["detail"] = "false"
 DEFAULTS["sent"] = ""
 DEFAULTS["word"] = ""
+DEFAULTS["dcstats"] = "false"
 DEFAULTS["counts"] = ""
 DEFAULTS["contrast"] = ""
 DEFAULTS["nopunct"] = "false"
@@ -93,6 +94,8 @@ function build_model(opts)
 end
 optval(v) = v in ("true", "false") ? v == "true" : (x = tryparse(Int, v)) !== nothing ? x : (x = tryparse(Float64, v)) !== nothing ? x : Symbol(v)
 m = build_model(opts)
+get(cfg, "dcstats", "false") == "true" && (S.DC_STATS[] = Dict{Symbol,Float64}())   # (counters, printed at the end)
+cfg["holdsep"] == "learned" && (S.SEP_TABLE[] = deserialize(joinpath(dirname(eventsdir), "sep_table.jls")))   # (experiments/sep_table.jl)
 contrast_opts = isempty(cfg["contrast"]) ? nothing :
   merge(opts, NamedTuple(Symbol(k) => optval(v) for (k, v) in (split(kv, ':') for kv in split(cfg["contrast"], ','))))
 m2 = contrast_opts === nothing ? nothing : build_model(contrast_opts)
@@ -223,6 +226,7 @@ function print_holdbox(st, t, c, evs)
   println("       holding box: prior log odds $(fmtd(sc.l0)); $(sc.need) features to cover; $(sc.pops) pops, $(sc.held) held, $(sc.discarded) discarded")
   j = 0
   pend = nothing                                     # (holdabsorb) the features absorbed in the next pop
+  est = Dict(ev.S => ev for ev in evs if ev.kind == :sepest)   # (holdsep) tuples estimated through a separator
   for ev in evs
     ev.kind == :absorb && (pend = ev.added; continue)
     ev.kind == :pop || continue
@@ -230,6 +234,8 @@ function print_holdbox(st, t, c, evs)
     println("       pop $j: [", names(ev.S), "]  log odds ", fmtd(ev.l), " (dev ", fmtd(ev.dev), ")  ",
       ev.fate == :extended ? "-> kept: " * join(["+" * join(nm.(a), " + ") * " (" * fmtd(d) * ")" for (a, d) in ev.ext], ", ") : uppercase(string(ev.fate)))
     pend === nothing || println("         (absorbed, same records: +", join(nm.(pend), ", +"), ")")
+    (e_ = get(est, sort(ev.S), nothing)) === nothing || println("         (estimated through ", nm(e_.C), ": l(T + C) ", fmtd(e_.lTC),
+      " + l(U + C) ", fmtd(e_.lUC), " - l(C) ", fmtd(e_.lC), ")")
     pend = nothing
   end
   for ev in evs
@@ -884,3 +890,4 @@ for d in docs
   process(d, specs, OracleModel(), s.lex; observer = rec)
 end
 rec.shown == 0 && println("no sentence with 1..$(cfg["maxerr"]) wrong heads and at most $(cfg["maxlen"]) words in these docs")
+(d_ = S.DC_STATS[]) === nothing || println("decision stats: ", join(["$k $(round(v; digits = 1))" for (k, v) in sort(collect(d_); by = first)], ", "))
