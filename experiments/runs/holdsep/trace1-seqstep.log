@@ -1,0 +1,10 @@
+[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 50.2 s): 16 of 46 slots always, 423 gate values
+[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (56.0 s)
+treebanks: CHILDES, ESLSpok, EWT, GUM, GUMReddit
+train sample: 2568 sentences;  dev: 179 sentences
+dev slice: 5 docs, max_doc_sents 50, max_doc_chars 4903, dev_doc_sents 50
+recorded events in 345.0 s
+chain(select=maxdev;tau=0.1;mincount=5;leftovers=greedy;target=false;maxrestarts=2;restart=immediate;minctx=2;greedyby=odds;leftsmooth=evidence;relstrikes=2;relpool=false;holdbox=5;holdcomb=seq;holdmerge=0;holdorder=held;holdabsorb=false;holdsep=off;holdsepq=0.0;holdterm=step;holdcond=overlap;ctxmode=accum;ctxattach=false;cidrop=0.0;ciorder=off;telescope=false;branches=1;combine=avg;accumwin=0;accumreset=false;driftsigma=0.0;drifttau=0.0;driftstep=0.0;distback=false;relevance=0.25;gate=0.5;redundant=true;poolsigma=0.1;poolmode=whole;poolmarginal=drop;poolkeepgen=true;poolscale=logodds)[events=gold;rootabsent;projective;headtrank;kinitems;headkin=left,right;neighbor2]  [domains=product domeps=0.0]
+no sentence with 1..16 wrong heads and at most 16 words in these docs
+decision stats: hb_discarded 20043.0, hb_merges 201208.0, hb_mf_dep 290.0, hb_mf_genunsup 634.0, hb_mf_nogen 654.0, hb_mf_sep 58.0, hb_mf_sup 1636.0, hb_mf_tested 15601.0, hb_mfail 367019.0, hb_mfail_noov 211002.0, hb_mfail_ov 156017.0, hb_need 9508.0, hb_pops 48045.0, hb_scores 923.0, hb_tuples 7665.0, hb_uncovered 50.0, memo_miss_attach 5.0, memo_miss_head_dir 8.0, memo_miss_head_dist 8.0, memo_miss_head_kinleft 8.0, memo_miss_head_kinright 8.0, memo_miss_head_trank 8.0, memo_miss_head_upos 8.0, memo_miss_head_xpos 8.0

@@ -258,6 +258,7 @@ struct ChainOpts
   holdmerge::Int                                  # (unused since 2026-11-19: a popped tuple merges with every queue entry)
   holdsep::Symbol                                 # holdbox: :off | :learned -- an unsupported merge estimated through the separator the table finds best (SEP_TABLE; user 2026-11-21)
   holdsepq::Float64                               # holdsep: the separator's mean junction error must be below this (0: tau; Inf: only below independence's)
+  holdterm::Symbol                                # holdbox seq / holdsep: a conditional term's numerator smoothed toward the prior (:prior) or toward its condition's odds (:step; 2026-11-22)
   holdcond::Symbol                                # holdbox seq: :overlap (new features given the overlap) | :grow (given the overlap grown by counted features while supported; user 2026-11-21)
   holdabsorb::Bool                                # holdbox: a merge with exactly T's records joins T (its features covered with T, no new tuple; user 2026-11-20)
   holdorder::Symbol                               # holdbox seq: the held tuples in the order boxed (:held) or by deviation from the prior (:dev)
@@ -380,7 +381,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   maxctx = typemax(Int), relevance = 0.0, poolm = 0, poolsample = 20_000, poollam = 0.0, poolgain = 0.1,
   pairscore = :total, pairfilter = true, group = false, gate = 0.0, redundant = false, ctxsize = :min,
   stepscore = :abs, lockstep = :none, contest = false, pickfewest = 0, pairsteps = false, pairsfirst = false, poolsigma = 0.0,
-  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0, unseenindep = false, holdbox = 0, holdcomb = :seq, holdcheck = false, holdmerge = 0, holdorder = :held, holdabsorb = false, holdsep = :off, holdsepq = 0.0, holdcond = :overlap)
+  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0, unseenindep = false, holdbox = 0, holdcomb = :seq, holdcheck = false, holdmerge = 0, holdorder = :held, holdabsorb = false, holdsep = :off, holdsepq = 0.0, holdterm = :prior, holdcond = :overlap)
   select in (:maxdev, :avglogodds, :clr_mean_abs, :clr_rms, :maxpos, :maxabsscore, :maxposneg) || error("unknown select $select")
   leftovers in (:none, :marginal, :backoff, :backoff1, :greedy) || error("unknown leftovers $leftovers")
   greedyby in (:correction, :odds, :dep, :depcorr, :mindev) || error("unknown greedyby $greedyby")
@@ -399,6 +400,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   forkthin > 0 && forkcap <= 0 && error("forkthin: needs forkcap > 0")
   relstrikes > 0 && (ctxmode != :accum || interleave) && error("relstrikes: ctxmode :accum, no interleave")
   holdsep in (:off, :learned) || error("unknown holdsep $holdsep (use :off or :learned)")
+  holdterm in (:prior, :step) || error("unknown holdterm $holdterm (use :prior or :step)")
   holdcond in (:overlap, :grow) || error("unknown holdcond $holdcond (use :overlap or :grow)")
   holdorder in (:held, :dev) || error("unknown holdorder $holdorder (use :held or :dev)")
   holdcomb in (:nb, :seq) || error("unknown holdcomb $holdcomb (use :nb or :seq)")
@@ -483,7 +485,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
     typerecs, itemcount, itemtype, postings, keepfrac, prior,
     ChainOpts(select, tau, mincount, leftovers, target, maxrestarts, restart, screen, screenby, sample, climbleft,
       minctx, greedyby, maxctx, relevance, poolm, pairscore, pairfilter, gate, redundant, ctxsize == :chain, stepscore,
-      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, holdbox, holdcheck, holdmerge, holdsep, holdsepq, holdcond, holdabsorb, holdorder, holdcomb, unseenindep, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
+      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, holdbox, holdcheck, holdmerge, holdsep, holdsepq, holdterm, holdcond, holdabsorb, holdorder, holdcomb, unseenindep, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
     Dict{UInt64,Tuple{Entry,Int}}(), 0, maxcached, Dict{UInt64,Vector{Float64}}(),
     Set{UInt64}(), Dict{UInt64,LabelCounts}(), Dict{UInt64,LabelCounts}(), Set{UInt64}(),
     Dict{UInt64,Climb}(), Dict{UInt64,Tuple{UInt64,UInt32}}(), zeros(Int32, length(counts)), zeros(Int8, length(counts)),
@@ -2079,6 +2081,10 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     get(st.cnt[end], label, (0.0, 0.0))
   end
   lprior_(c) = log(smoothOdds(c[1], c[2], prior, smoothing(m, c[1] + c[2])))
+  # (holdterm = :step; 2026-11-22) counts smoothed toward the conditioning set's log odds lc, as a chain step toward the
+  # previous odds -- toward the prior, a set with no chosen record among fewer than 1/prior snaps to the prior, so a
+  # conditional term from a thin set got the prior minus the condition (+4.9 for 'from' given cand.form=from)
+  lstep_(c, lc) = m.opts.holdterm == :step ? log(smoothOdds(c[1], c[2], exp(lc), smoothing(m, c[1] + c[2]))) : lprior_(c)
   stab = m.opts.holdsep == :learned && SEP_TABLE[] !== nothing && tk !== nothing ? get(SEP_TABLE[], tk, nothing) : nothing
   heldsets = Set{Int}[]                              # (the held tuples' feature sets)
   covered = Set{Int}()
@@ -2159,7 +2165,8 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
           (d_ = DC_STATS[]) === nothing || (d_[:hb_sep_unsup] = get(d_, :hb_sep_unsup, 0.0) + 1)
           return
         end
-        lM = lprior_(cTC) + lprior_(cUC) - lprior_(cC)
+        lC_ = lprior_(cC)                            # (holdterm = :step: both sides smoothed toward l(C))
+        lM = lstep_(cTC, lC_) + lstep_(cUC, lC_) - lC_
         addM = (best in S || best in ys) ? ys : [ys; best]
         sort([S; addM]) in seen && (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_seen] = get(d_, :hb_sep_seen, 0.0) + 1)); return)
         abs(lM - lS) >= m.opts.tau || (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_small] = get(d_, :hb_sep_small, 0.0) + 1)); return)
@@ -2298,7 +2305,8 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
         end
         cCc = length(C) > length(inter) ? setcounts(C) : nothing
         if cCc !== nothing && cCc[1] + cCc[2] > 0
-          lCN, lCC = lprior_(get(stCN.cnt[end], label, (0.0, 0.0))), lprior_(cCc)
+          lCC = lprior_(cCc)
+          lCN = lstep_(get(stCN.cnt[end], label, (0.0, 0.0)), lCC)
           score += lCN - lCC
           (d_ = DC_STATS[]) === nothing || (d_[:hb_grown] = get(d_, :hb_grown, 0.0) + 1;
             d_[:hb_grownby] = get(d_, :hb_grownby, 0.0) + length(C) - length(inter))
@@ -2316,6 +2324,10 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
         end
         c1, c2 = get(si.cnt[end], label, (0.0, 0.0))
         c1 + c2 > 0 && (lI = log(smoothOdds(c1, c2, prior, smoothing(m, c1 + c2))))
+        # (holdterm = :step) T's counts smoothed toward the overlap's odds instead of its stored value (toward the prior)
+        if m.opts.holdterm == :step && !(sort(Sfull) in estkeys) && (cT_ = setcounts(S)) !== nothing
+          lT = lstep_(cT_, lI)
+        end
       end
       score += lT - lI
       tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = inter, li = lI, term = lT - lI, absorbed = A))
