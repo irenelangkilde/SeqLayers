@@ -95,7 +95,7 @@ end
 optval(v) = v in ("true", "false") ? v == "true" : (x = tryparse(Int, v)) !== nothing ? x : (x = tryparse(Float64, v)) !== nothing ? x : Symbol(v)
 m = build_model(opts)
 get(cfg, "dcstats", "false") == "true" && (S.DC_STATS[] = Dict{Symbol,Float64}())   # (counters, printed at the end)
-cfg["holdsep"] == "learned" && (S.SEP_TABLE[] = deserialize(joinpath(dirname(eventsdir), "sep_table.jls")))   # (experiments/sep_table.jl)
+cfg["holdsep"] != "off" && (S.SEP_TABLE[] = deserialize(joinpath(dirname(eventsdir), "sep_table.jls")))   # (experiments/sep_table.jl)
 contrast_opts = isempty(cfg["contrast"]) ? nothing :
   merge(opts, NamedTuple(Symbol(k) => optval(v) for (k, v) in (split(kv, ':') for kv in split(cfg["contrast"], ','))))
 m2 = contrast_opts === nothing ? nothing : build_model(contrast_opts)
@@ -245,7 +245,8 @@ function print_holdbox(st, t, c, evs)
   println("       score terms ($(get(cfg, "holdcomb", "seq")); seq order: $(get(cfg, "holdorder", "held"))), log odds (probability):")
   for ev in evs
     ev.kind == :term || continue
-    println("         [", names(ev.S), "]", haskey(ev, :absorbed) && !isempty(ev.absorbed) ? " {absorbed: " * names(ev.absorbed) * "}" : "", "  ", fmtd(ev.l), " (", P(ev.l), ")", isempty(ev.inter) ? "" :
+    println("         [", names(ev.S), "]", haskey(ev, :absorbed) && !isempty(ev.absorbed) ? " {absorbed: " * names(ev.absorbed) * "}" : "",
+      haskey(ev, :sep) ? " {separator: " * nm(ev.sep) * "}" : "", "  ", fmtd(ev.l), " (", P(ev.l), ")", isempty(ev.inter) ? "" :
       "  - overlap [" * names(ev.inter) * "] " * fmtd(ev.li) * " (" * string(P(ev.li)) * ")", "  = ", fmtd(ev.term))
   end
   println("       score: log odds ", fmtd(sc.score), " (probability ", P(sc.score), "; prior ", P(sc.l0), ")")

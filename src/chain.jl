@@ -256,7 +256,7 @@ struct ChainOpts
   holdbox::Int                                    # > 0 (:maxdev): holding-box scoring with the n best extensions per pop (holdbox_score; user 2026-11-19)
   holdcheck::Bool                                 # (test) compare the depth-first one-extension holding box with the greedy chain for every candidate (DC_STATS :hc_*); scores as usual
   holdmerge::Int                                  # (unused since 2026-11-19: a popped tuple merges with every queue entry)
-  holdsep::Symbol                                 # holdbox: :off | :learned -- an unsupported merge estimated through the separator the table finds best (SEP_TABLE; user 2026-11-21)
+  holdsep::Symbol                                 # holdbox: :off | :learned -- an unsupported merge estimated through the separator the table finds best (SEP_TABLE; user 2026-11-21) | :defer -- the search counts only; seq conditions a held tuple whose union with an earlier one is unsupported on its overlap + the best counted separator (user 2026-11-23)
   holdsepq::Float64                               # holdsep: the separator's mean junction error must be below this (0: tau; Inf: only below independence's)
   holdterm::Symbol                                # holdbox seq / holdsep: a conditional term's numerator smoothed toward the prior (:prior) or toward its condition's odds (:step; 2026-11-22)
   holdcond::Symbol                                # holdbox seq: :overlap (new features given the overlap) | :grow (given the overlap grown by counted features while supported; user 2026-11-21)
@@ -399,7 +399,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   nchains >= 1 || error("nchains: at least 1")
   forkthin > 0 && forkcap <= 0 && error("forkthin: needs forkcap > 0")
   relstrikes > 0 && (ctxmode != :accum || interleave) && error("relstrikes: ctxmode :accum, no interleave")
-  holdsep in (:off, :learned) || error("unknown holdsep $holdsep (use :off or :learned)")
+  holdsep in (:off, :learned, :defer) || error("unknown holdsep $holdsep (use :off, :learned or :defer)")
   holdterm in (:prior, :step) || error("unknown holdterm $holdterm (use :prior or :step)")
   holdcond in (:overlap, :grow) || error("unknown holdcond $holdcond (use :overlap or :grow)")
   holdorder in (:held, :dev) || error("unknown holdorder $holdorder (use :held or :dev)")
@@ -2085,7 +2085,24 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
   # previous odds -- toward the prior, a set with no chosen record among fewer than 1/prior snaps to the prior, so a
   # conditional term from a thin set got the prior minus the condition (+4.9 for 'from' given cand.form=from)
   lstep_(c, lc) = m.opts.holdterm == :step ? log(smoothOdds(c[1], c[2], exp(lc), smoothing(m, c[1] + c[2]))) : lprior_(c)
-  stab = m.opts.holdsep == :learned && SEP_TABLE[] !== nothing && tk !== nothing ? get(SEP_TABLE[], tk, nothing) : nothing
+  stab = m.opts.holdsep != :off && SEP_TABLE[] !== nothing && tk !== nothing ? get(SEP_TABLE[], tk, nothing) : nothing
+  # (holdsep) the separator slot the table finds best for the feature pairs xs x ys among the slots okc admits: (slot, its
+  # mean junction error, independence's), the slot 0 if none; nothing if the table has none of the pairs
+  function bestsep_(xs, ys, okc)
+    ents = [ent for x in xs for y in ys
+            for ent in (get(stab, (Int16(min(x, y)), Int16(max(x, y))), nothing),) if ent !== nothing]
+    isempty(ents) && return nothing
+    q0 = sum(ent[1] for ent in ents) / length(ents)
+    best, bq = 0, Inf
+    for c in Set{Int}(Int(sl) for ent in ents for (sl, _, _) in ent[3])
+      (Ic[c] == ABSENT || c in xs || c in ys || !okc(c)) && continue
+      # (a separator the table lacks for a pair counts as no better than independence there)
+      q = sum((i_ = findfirst(t -> Int(t[1]) == c, ent[3])) === nothing ? ent[1] : ent[3][i_][2] for ent in ents) / length(ents)
+      q < bq && ((best, bq) = (c, q))
+    end
+    (best, bq, q0)
+  end
+  septhr = m.opts.holdsepq > 0 ? m.opts.holdsepq : m.opts.tau
   heldsets = Set{Int}[]                              # (the held tuples' feature sets)
   covered = Set{Int}()
   pops, discarded = 0, 0
@@ -2137,23 +2154,14 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       # finds best for the pairs of new features x in T - U, y in U - T (lowest mean junction error, below tau and below
       # independence's): l(T + U + C) ~ l(T + C) + l(U + C) - l(C), each from counts toward the prior; else none
       function sepmerge!(U)
-        stab === nothing && return
+        (stab === nothing || m.opts.holdsep != :learned) && return
         xs = [x for x in S if !(x in U)]
         ys = [y for y in U if !(y in S)]
         (isempty(xs) || isempty(ys)) && (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_nonew] = get(d_, :hb_sep_nonew, 0.0) + 1)); return)
-        ents = [ent for x in xs for y in ys
-                for ent in (get(stab, (Int16(min(x, y)), Int16(max(x, y))), nothing),) if ent !== nothing]
-        isempty(ents) && (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_noent] = get(d_, :hb_sep_noent, 0.0) + 1)); return)
-        q0 = sum(ent[1] for ent in ents) / length(ents)
-        cs = Set{Int}(Int(sl) for ent in ents for (sl, _, _) in ent[3])
-        best, bq = 0, Inf
-        for c in cs
-          (Ic[c] == ABSENT || c in xs || c in ys) && continue
-          # (a separator the table lacks for a pair counts as no better than independence there)
-          q = sum((i_ = findfirst(t -> Int(t[1]) == c, ent[3])) === nothing ? ent[1] : ent[3][i_][2] for ent in ents) / length(ents)
-          q < bq && ((best, bq) = (c, q))
-        end
-        if best == 0 || bq >= q0 || bq >= (m.opts.holdsepq > 0 ? m.opts.holdsepq : m.opts.tau)
+        bs_ = bestsep_(xs, ys, _ -> true)
+        bs_ === nothing && (((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_noent] = get(d_, :hb_sep_noent, 0.0) + 1)); return)
+        best, bq, q0 = bs_
+        if best == 0 || bq >= q0 || bq >= septhr
           (d_ = DC_STATS[]) === nothing || (d_[:hb_sep_none] = get(d_, :hb_sep_none, 0.0) + 1)
           best != 0 && bq < q0 && ((d_ = DC_STATS[]) === nothing || (d_[:hb_sep_overtau] = get(d_, :hb_sep_overtau, 0.0) + 1))        # (better than independence, but not below tau)
           return
@@ -2282,7 +2290,7 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
     order_ = m.opts.holdorder == :dev ? sortperm([-abs(lT - l0) for (_, lT, _) in box]; alg = Base.Sort.DEFAULT_STABLE) : collect(eachindex(box))
     # (2026-11-20) the overlap uses the tuples' core features only: absorbed ones (same records as their tuple) cover
     # but carry no evidence of their own, so they don't enter overlaps
-    for (Sfull, lT, A) in box[order_]
+    for (kb, (Sfull, lT, A)) in enumerate(box[order_])
       S = [s for s in Sfull if !(s in A)]
       inter = [s for s in S if s in U]
       new_ = [s for s in S if !(s in U)]
@@ -2313,6 +2321,37 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
           tr === nothing || push!(tr, (kind = :term, S = S, l = lCN, inter = C, li = lCC, term = lCN - lCC, absorbed = A))
           union!(U, S)
           continue
+        end
+      end
+      if m.opts.holdsep == :defer && stab !== nothing && !isempty(new_) && kb > 1
+        # (holdsep = :defer; user 2026-11-23) the search counts only; the merges it couldn't count are taken up here:
+        # where B's union with an earlier held tuple has too few records, B's new features are conditioned on the overlap
+        # plus the counted feature C the table finds the best separator for them and that tuple's features --
+        # l(B + C) - l(I + C) instead of seq's l(B) - l(I), whose independence assumption C replaces
+        ys = Int[]
+        for (Sf_, _, A_) in box[order_][1:kb-1]
+          P_ = [s for s in Sf_ if !(s in A_)]
+          cAB = setcounts(unique([P_; S]))
+          (cAB === nothing || cAB[1] + cAB[2] < max(m.opts.mincount, 1)) && append!(ys, [y for y in P_ if !(y in S)])
+        end
+        unique!(ys)
+        if !isempty(ys)
+          (d_ = DC_STATS[]) === nothing || (d_[:hb_defer] = get(d_, :hb_defer, 0.0) + 1)
+          bs_ = bestsep_(new_, ys, c -> c in U && !(c in S))
+          if bs_ !== nothing && bs_[1] != 0 && bs_[2] < bs_[3] && bs_[2] < septhr
+            C_ = bs_[1]
+            cBC, cIC = setcounts([S; C_]), setcounts([inter; C_])
+            if cBC !== nothing && cIC !== nothing && min(cBC[1] + cBC[2], cIC[1] + cIC[2]) >= max(m.opts.mincount, 1)
+              lIC = lprior_(cIC)
+              lBC = lstep_(cBC, lIC)
+              score += lBC - lIC
+              (d_ = DC_STATS[]) === nothing || (d_[:hb_defer_sep] = get(d_, :hb_defer_sep, 0.0) + 1)
+              tr === nothing || push!(tr, (kind = :term, S = S, l = lBC, inter = [inter; C_], li = lIC, term = lBC - lIC, absorbed = A, sep = C_))
+              union!(U, S)
+              continue
+            end
+            (d_ = DC_STATS[]) === nothing || (d_[:hb_defer_unsup] = get(d_, :hb_defer_unsup, 0.0) + 1)
+          end
         end
       end
       lI = l0

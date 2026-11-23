@@ -203,6 +203,8 @@
 #   holdabsorb   true (holdbox): a merge with exactly the popped tuple's records joins it (covered with it, counted once)
 #   holdorder    held (default) | dev (holdbox seq): the held tuples combined in the order boxed, or by deviation from the prior
 #   holdsep      off (default) | learned (holdbox): an unsupported merge estimated through the separator slot the learned table
+#                | defer: the search counts only; seq conditions a held tuple whose union with an earlier held tuple lacks
+#                records on its overlap plus the best counted separator (l(B + C) - l(I + C))
 #                finds best (experiments/sep_table.jl writes sep_table.jls next to the events; ceiling.jl loads it)
 #   holdsepq     (holdsep) the separator's mean junction error must be below this; 0 (default) = tau, Inf = only below independence's
 #   holdterm     prior (default) | step (holdbox seq, holdsep): a conditional term's numerator smoothed toward the prior, or
