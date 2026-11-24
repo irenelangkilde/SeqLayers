@@ -1,0 +1,111 @@
+treebanks: CHILDES, ESLSpok, EWT, GUM, GUMReddit
+train sample: 2568 sentences;  dev: 179 sentences
+dev slice: 5 docs, max_doc_sents 50, max_doc_chars 4903, dev_doc_sents 50
+recorded events in 642.0 s
+      From worker 6:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 120.3 s): 16 of 46 slots always, 423 gate values
+      From worker 6:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 3:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 121.6 s): 16 of 46 slots always, 423 gate values
+      From worker 3:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 7:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 122.3 s): 16 of 46 slots always, 423 gate values
+      From worker 7:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 5:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 122.7 s): 16 of 46 slots always, 423 gate values
+      From worker 5:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 4:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 123.3 s): 16 of 46 slots always, 423 gate values
+      From worker 4:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 2:	[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 123.8 s): 16 of 46 slots always, 423 gate values
+      From worker 2:	[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+      From worker 6:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (135.1 s)
+      From worker 5:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (134.5 s)
+      From worker 7:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (137.6 s)
+      From worker 3:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (139.3 s)
+      From worker 4:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (140.3 s)
+      From worker 2:	[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (145.1 s)
+count cache: 857696 new feature sets, 857696 in all → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/work/train500-CHILDES+ESLSpok+EWT+GUM+GUMReddit-gold-rootabs-htrank-kin-hkinleftright-nn2/events
+treebank    words   gap_acc uas     las     head_lost coverage
+CHILDES     324     1.0     0.9074  0.8395  0.0093  1.0     
+ESLSpok     502     0.9983  0.8924  0.8466  0.004   1.0     
+EWT         86      0.9924  0.8953  0.8256  0.0     1.0     
+GUM         963     0.9973  0.8442  0.811   0.0322  1.0     
+GUMReddit   1024    0.998   0.8711  0.8174  0.0107  1.0     
+ALL         2899    0.9978  0.8706  0.823   0.0162  1.0     
+domains: attachment candidates 8191 -> 8191 after propagation (1.0)
+double counting: 227293 leftovers taken, 0.644 with |Q| >= 0.5 to a counted feature outside the context; |corr|-weighted max |Q| 0.633; mean |corr| 0.893
+accum context size: 227293 leftovers taken -- 0 0.329, 1 0.356, 2 0.224, 3 0.074, 4 0.015, 5 0.003
+holdbox merge failures: hb_mf_dep 50980, hb_mf_genunsup 165145, hb_mf_nogen 102982, hb_mf_sep 8376, hb_mf_sup 327483, hb_mf_tested 1826140, hb_mfail 30127898, hb_mfail_noov 11866479, hb_mfail_ov 18261419
+holdbox: 8159 candidate scores -- 20.5 features to cover, 1994.3 merges counted, 0.0 features absorbed, 15.12 tuples held, 83.3 discarded, 182.8 pops each, 5996 stopped uncovered
+
+dist          n       share   uas     las
+R1            842     0.29    0.979   0.958
+R2            417     0.144   0.969   0.947
+L3-5          310     0.107   0.774   0.677
+R3-5          309     0.107   0.874   0.828
+L1            265     0.091   0.966   0.898
+L6+           261     0.09    0.383   0.287
+L2            236     0.081   0.822   0.733
+root          179     0.062   1.0     0.994
+R6+           80      0.028   0.712   0.675
+
+deprel        n       share   uas     las
+punct         478     0.165   0.764   0.764
+case          258     0.089   0.957   0.946
+nsubj         252     0.087   0.988   0.929
+det           181     0.062   0.989   0.989
+root          179     0.062   1.0     0.994
+advmod        178     0.061   0.876   0.848
+obl           145     0.05    0.745   0.634
+nmod          136     0.047   0.816   0.757
+obj           132     0.046   0.939   0.848
+amod          121     0.042   0.942   0.901
+conj          115     0.04    0.504   0.426
+cc            103     0.036   0.874   0.864
+aux           97      0.033   1.0     1.0
+mark          91      0.031   0.967   0.967
+compound      80      0.028   0.95    0.862
+cop           49      0.017   0.98    0.918
+parataxis     44      0.015   0.545   0.341
+advcl         41      0.014   0.634   0.488
+acl           41      0.014   0.683   0.634
+xcomp         35      0.012   0.943   0.829
+nummod        33      0.011   0.939   0.727
+ccomp         26      0.009   0.923   0.769
+discourse     18      0.006   0.889   0.722
+flat          14      0.005   0.643   0.643
+expl          11      0.004   1.0     0.909
+iobj          11      0.004   0.909   0.364
+fixed         8       0.003   0.875   0.875
+appos         6       0.002   0.5     0.5
+vocative      4       0.001   1.0     0.0
+reparandum    3       0.001   0.667   0.0
+csubj         3       0.001   1.0     0.333
+dep           2       0.001   1.0     0.5
+orphan        2       0.001   0.5     0.0
+goeswith      1       0.0     0.0     0.0
+dislocated    1       0.0     1.0     0.0
+
+depfreq       n       share   uas     las
+50+           1616    0.557   0.892   0.88
+5-49          711     0.245   0.858   0.775
+1-4           354     0.122   0.799   0.715
+0             218     0.075   0.867   0.734
+
+headfreq      n       share   uas     las
+5-49          1170    0.404   0.879   0.839
+1-4           841     0.29    0.859   0.794
+0             435     0.15    0.844   0.8
+50+           274     0.095   0.832   0.766
+root          179     0.062   1.0     0.994
+
+err           n       share   
+too_near      218     0.581   
+wrong_side    83      0.221   
+too_far       74      0.197   
+
+tag           n       share   acc
+head_xpos     2899    0.143   0.6247
+head_upos     2899    0.143   0.783
+head_trank    2899    0.143   0.7572
+head_dir      2899    0.143   0.9017
+head_dist     2899    0.143   0.7644
+head_kinleft  2899    0.143   0.7665
+head_kinright 2899    0.143   0.7941
+score 3487.6 s, run 20261124-175514 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv

@@ -1,0 +1,8 @@
+=== start Tue Nov 24 16:40:49 UTC 2026
+=== seqstepattach (17:55:16)
+recorded events in 642.0 s
+ALL         2899    0.9978  0.8706  0.823   0.0162  1.0     
+holdbox merge failures: hb_mf_dep 50980, hb_mf_genunsup 165145, hb_mf_nogen 102982, hb_mf_sep 8376, hb_mf_sup 327483, hb_mf_tested 1826140, hb_mfail 30127898, hb_mfail_noov 11866479, hb_mfail_ov 18261419
+holdbox: 8159 candidate scores -- 20.5 features to cover, 1994.3 merges counted, 0.0 features absorbed, 15.12 tuples held, 83.3 discarded, 182.8 pops each, 5996 stopped uncovered
+score 3487.6 s, run 20261124-175514 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Tue Nov 24 17:55:16 UTC 2026
