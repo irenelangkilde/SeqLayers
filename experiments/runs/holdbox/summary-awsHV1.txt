@@ -1,0 +1,9 @@
+=== start Mon Nov 23 22:51:46 UTC 2026
+=== seqdeferstep (01:15:01)
+recorded events in 607.4 s
+ALL         2899    0.9984  0.8793  0.823   0.0162  1.0     
+holdsep defer: 72587 held tuples with an unsupported union with an earlier one, 26878 conditioned on a learned separator, 0 whose separator sets lacked records
+holdbox merge failures: hb_mf_dep 77008, hb_mf_genunsup 486173, hb_mf_nogen 802455, hb_mf_sep 14212, hb_mf_sup 1379848, hb_mf_tested 11716812, hb_mfail 257634964, hb_mfail_noov 140466806, hb_mfail_ov 117168158
+holdbox: 443955 candidate scores -- 13.1 features to cover, 550.7 merges counted, 0.0 features absorbed, 10.74 tuples held, 31.6 discarded, 72.7 pops each, 60455 stopped uncovered
+score 7664.9 s, run 20261124-011500 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Tue Nov 24 01:15:01 UTC 2026
