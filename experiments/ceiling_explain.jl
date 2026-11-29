@@ -246,7 +246,8 @@ function print_holdbox(st, t, c, evs)
   for ev in evs
     ev.kind == :term || continue
     println("         [", names(ev.S), "]", haskey(ev, :absorbed) && !isempty(ev.absorbed) ? " {absorbed: " * names(ev.absorbed) * "}" : "",
-      haskey(ev, :sep) ? " {separator: " * nm(ev.sep) * "}" : "", "  ", fmtd(ev.l), " (", P(ev.l), ")", isempty(ev.inter) ? "" :
+      haskey(ev, :sep) ? " {separator: " * nm(ev.sep) * "}" : "",
+      haskey(ev, :tagred) && !isempty(ev.tagred) ? " {tag counted already: " * names(ev.tagred) * "}" : "", "  ", fmtd(ev.l), " (", P(ev.l), ")", isempty(ev.inter) ? "" :
       "  - overlap [" * names(ev.inter) * "] " * fmtd(ev.li) * " (" * string(P(ev.li)) * ")", "  = ", fmtd(ev.term))
   end
   println("       score: log odds ", fmtd(sc.score), " (probability ", P(sc.score), "; prior ", P(sc.l0), ")")

@@ -259,6 +259,7 @@ struct ChainOpts
   holdsep::Symbol                                 # holdbox: :off | :learned -- an unsupported merge estimated through the separator the table finds best (SEP_TABLE; user 2026-11-21) | :defer -- the search counts only; seq conditions a held tuple whose union with an earlier one is unsupported on its overlap + the best counted separator (user 2026-11-23)
   holdsepq::Float64                               # holdsep: the separator's mean junction error must be below this (0: tau; Inf: only below independence's)
   holdpops::Int                                   # holdbox: pops per score before still-uncovered features are held alone (default HOLDBOX_MAXPOPS = 200; user 2026-11-24)
+  holdtagred::Bool                                # holdbox seq: a new feature that is another tag level (upos / xpos / basepos) of a word whose tag is already counted joins the condition (user 2026-11-28)
   holdtypes::Symbol                               # holdbox: the decisions scored by the holding box -- :all, or :attach (the attachment only; the chain for the rest; user 2026-11-24)
   holdterm::Symbol                                # holdbox seq / holdsep: a conditional term's numerator smoothed toward the prior (:prior) or toward its condition's odds (:step; 2026-11-22)
   holdcond::Symbol                                # holdbox seq: :overlap (new features given the overlap) | :grow (given the overlap grown by counted features while supported; user 2026-11-21)
@@ -383,7 +384,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
   maxctx = typemax(Int), relevance = 0.0, poolm = 0, poolsample = 20_000, poollam = 0.0, poolgain = 0.1,
   pairscore = :total, pairfilter = true, group = false, gate = 0.0, redundant = false, ctxsize = :min,
   stepscore = :abs, lockstep = :none, contest = false, pickfewest = 0, pairsteps = false, pairsfirst = false, poolsigma = 0.0,
-  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0, unseenindep = false, holdbox = 0, holdcomb = :seq, holdcheck = false, holdmerge = 0, holdorder = :held, holdabsorb = false, holdsep = :off, holdsepq = 0.0, holdpops = 200, holdtypes = :all, holdterm = :prior, holdcond = :overlap)
+  poolmode = :whole, poolmarginal = :off, poolkeepgen = false, poolscale = :logodds, ctxfromchain = false, ctxsupport = 0, leftsmooth = :odds, ctxmode = :greedy, ctxattach = false, cidrop = 0.0, pairorder = :slot, accumwin = 0, accumreset = false, greedymin = false, greedysel = false, driftsigma = 0.0, drifttau = 0.0, driftstep = 0.0, distback = false, shrink = 0.0, shrinkleft = 0.0, leftmin2 = 0, ciorder = :off, telescope = false, branches = 1, combine = :avg, smoothd = 1.0, smootha = 0.0, smoothn = :set, gatemincount = mincount, accumby = :odds, depweight = false, depmeasure = :yule, mindevtau = 0.1, mindevstop = :localmin, explainpool = false, chainshrink = 0.0, chainshrinkto = :prev, chainsel = 0.0, lookw = :dw, lookwsmooth = 0.0, lookwback = 0.0, lookwsoft = false, stickbreak = :off, posnegrestart = false, posnegseed = :own, dualchain = :off, dualcombine = :sum, dualw = 0.5, dualleft = true, dualturn = :both, posnegafter = false, posnegleftneg = false, posnegonly = :all, leftwback = 0.0, leftwovl = false, leftwcomb = :prod, wselcomb = :sum, wselmove = :weights, wselweight = false, tuplek = 0, tuplemin = 0.0, interleave = false, accumgreedy = 0.0, accumstop = 0.0, forkcap = 0, forkcomb = :max, forkleft = :each, accumpick = :abs, accumfloor = false, ilscore = :corr, nchains = 1, stepmin = 0, forkthin = 0, firstnz = false, lefttopn = 0, steptopn = 0, relstrikes = 0, relpool = false, forkrule = :lower, candmemo = false, genred = :off, confirm = :off, confirmmin = 20, pairfirst = 0, tuplesearch = :off, tuplesearchmax = 10, stepsig = 0.0, unseenindep = false, holdbox = 0, holdcomb = :seq, holdcheck = false, holdmerge = 0, holdorder = :held, holdabsorb = false, holdsep = :off, holdsepq = 0.0, holdpops = 200, holdtagred = false, holdtypes = :all, holdterm = :prior, holdcond = :overlap)
   select in (:maxdev, :avglogodds, :clr_mean_abs, :clr_rms, :maxpos, :maxabsscore, :maxposneg) || error("unknown select $select")
   leftovers in (:none, :marginal, :backoff, :backoff1, :greedy) || error("unknown leftovers $leftovers")
   greedyby in (:correction, :odds, :dep, :depcorr, :mindev) || error("unknown greedyby $greedyby")
@@ -488,7 +489,7 @@ function ChainModel(dir::AbstractString; select = :clr_rms, tau = 0.1, mincount 
     typerecs, itemcount, itemtype, postings, keepfrac, prior,
     ChainOpts(select, tau, mincount, leftovers, target, maxrestarts, restart, screen, screenby, sample, climbleft,
       minctx, greedyby, maxctx, relevance, poolm, pairscore, pairfilter, gate, redundant, ctxsize == :chain, stepscore,
-      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, holdbox, holdcheck, holdmerge, holdsep, holdsepq, holdpops, holdtypes, holdterm, holdcond, holdabsorb, holdorder, holdcomb, unseenindep, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
+      lockstep == :top2, contest, pickfewest, ctxsize == :adaptive, pairsteps, pairsfirst, poolsigma, poolmode, poolmarginal, poolkeepgen, poolscale, ctxfromchain, ctxsupport, leftsmooth, ctxmode, ctxattach, cidrop, pairorder, accumwin, accumreset, greedymin, greedysel, driftsigma, drifttau, driftstep, distback, shrink, shrinkleft, leftmin2, ciorder, telescope, branches, combine, smoothd, smootha, accumby, depweight, smoothn, depmeasure, mindevtau, mindevstop, explainpool, chainshrink, chainshrinkto, lookw, dualchain, dualcombine, dualw, dualturn, dualleft, leftwback, leftwovl, leftwcomb, wselcomb, wselmove, wselweight, tuplek, interleave, candmemo, accumpick, accumfloor, ilscore, nchains, stepmin, forkthin, firstnz, lefttopn, steptopn, relstrikes, relpool, forkrule, forkcap, forkcomb, forkleft, accumstop, accumgreedy, tuplemin, posnegonly, posnegafter, posnegleftneg, posnegseed, posnegrestart, stickbreak, lookwback, lookwsoft, lookwsmooth, chainsel, holdbox, holdcheck, holdmerge, holdsep, holdsepq, holdpops, holdtagred, holdtypes, holdterm, holdcond, holdabsorb, holdorder, holdcomb, unseenindep, stepsig, tuplesearch, tuplesearchmax, pairfirst, confirmmin, confirm, genred),
     Dict{UInt64,Tuple{Entry,Int}}(), 0, maxcached, Dict{UInt64,Vector{Float64}}(),
     Set{UInt64}(), Dict{UInt64,LabelCounts}(), Dict{UInt64,LabelCounts}(), Set{UInt64}(),
     Dict{UInt64,Climb}(), Dict{UInt64,Tuple{UInt64,UInt32}}(), zeros(Int32, length(counts)), zeros(Int8, length(counts)),
@@ -2297,6 +2298,23 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
       S = [s for s in Sfull if !(s in A)]
       inter = [s for s in S if s in U]
       new_ = [s for s in S if !(s in U)]
+      if m.opts.holdtagred && !isempty(new_) && !isempty(U)
+        # (holdtagred; user 2026-11-28) a new feature that is another tag level (upos / xpos / basepos) of a word whose
+        # tag is already counted carries that evidence again (xpos=RB after upos=ADV): it joins the condition instead
+        F_ = get(TAGFAM_SLOTS, tk, nothing)
+        red = F_ === nothing ? Int[] : [s for s in new_ if any(u -> u in U, get(F_, s, ()))]
+        if !isempty(red)
+          append!(inter, red)
+          filter!(s -> !(s in red), new_)
+          (d_ = DC_STATS[]) === nothing || (d_[:hb_tagred] = get(d_, :hb_tagred, 0.0) + length(red);
+            isempty(new_) && (d_[:hb_tagred_all] = get(d_, :hb_tagred_all, 0.0) + 1))
+          if isempty(new_)                           # (nothing new left: the tuple adds no term)
+            tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = inter, li = lT, term = 0.0, absorbed = A, tagred = red))
+            union!(U, S)
+            continue
+          end
+        end
+      end
       if m.opts.holdcond == :grow && !(sort(Sfull) in estkeys) && !isempty(new_) && length(inter) < length(U)
         # (holdcond = :grow; user 2026-11-21) the new features conditioned on the overlap grown, feature by feature, by
         # the counted features that keep the set supported (the most records first) -- the leftovers' discipline
@@ -2372,7 +2390,8 @@ function holdbox_score(m::ChainModel, Ic, label, prior, typerecs; tk = nothing, 
         end
       end
       score += lT - lI
-      tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = inter, li = lI, term = lT - lI, absorbed = A))
+      tr === nothing || push!(tr, (kind = :term, S = S, l = lT, inter = inter, li = lI, term = lT - lI, absorbed = A,
+        tagred = m.opts.holdtagred ? [s for s in inter if !(s in U)] : Int[]))
       union!(U, S)
     end
   end

@@ -124,7 +124,7 @@ function generalization_slots(specs)
   ctx = toks.context
   isgen(f) = f in (:upos, :xpos, :basepos) || (f == :oclass && OCLASS_LADDER[]) || iswclass(f) || startswith(String(f), "suffix") ||
     startswith(String(f), "wc3")
-  function group(paths, slotof, C, T, P)
+  function group(paths, slotof, C, T, P, F)
     forms, gens = Dict{Vector{Symbol},Int}(), Dict{Vector{Symbol},Vector{Int}}()
     feat = Dict{Int,Symbol}()
     for (j, k) in enumerate(paths)
@@ -133,6 +133,12 @@ function generalization_slots(specs)
       p.feat in (:upos, :xpos) && push!(T, slotof(j))
       p.feat == :form && (forms[p.rels] = slotof(j))
       isgen(p.feat) && push!(get!(() -> Int[], gens, p.rels), slotof(j))
+    end
+    for gs in values(gens)                          # (holdtagred) on each word: its upos / xpos / basepos slots
+      tg = [g for g in gs if feat[g] in (:upos, :xpos, :basepos)]
+      for a in tg
+        F[a] = Set(b for b in tg if b != a)
+      end
     end
     for (r, s) in forms                             # (genred=coarser) on each word: slot -> the slots it's coarser than
       haskey(gens, r) || continue
@@ -150,13 +156,17 @@ function generalization_slots(specs)
     C = COARSER_SLOTS[typekey(:token, k)] = Dict{Int,Set{Int}}()
     T = TAG_SLOTS[typekey(:token, k)] = Set{Int}()
     P = TAGPAIR_SLOTS[typekey(:token, k)] = Set{Tuple{Int,Int}}()
-    out[typekey(:token, k)] = k == 1 ? merge(group(lp, j -> 2j + 1, C, T, P), group(lp, j -> 2j + 2, C, T, P)) : group(eachindex(ctx), j -> j, C, T, P)
+    F = TAGFAM_SLOTS[typekey(:token, k)] = Dict{Int,Set{Int}}()
+    out[typekey(:token, k)] = k == 1 ? merge(group(lp, j -> 2j + 1, C, T, P, F), group(lp, j -> 2j + 2, C, T, P, F)) :
+      group(eachindex(ctx), j -> j, C, T, P, F)
   end
   out
 end
 
 "Per token decision type, slot -> the slots on the same word it is coarser than (set by generalization_slots; genred=coarser)."
 const COARSER_SLOTS = Dict{UInt64,Dict{Int,Set{Int}}}()
+"Per token decision type, tag slot -> the other tag slots (upos, xpos, basepos) of the same word (holdtagred)."
+const TAGFAM_SLOTS = Dict{UInt64,Dict{Int,Set{Int}}}()
 "Per token decision type, the upos and xpos slots (genred=coarser: a finer leftover that is a tag is redundant too)."
 const TAG_SLOTS = Dict{UInt64,Set{Int}}()
 "Per token decision type, the (upos, xpos) and (xpos, upos) slot pairs of the same word (confirm)."

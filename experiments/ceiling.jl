@@ -178,6 +178,7 @@ function ceiling_main(cfg)
   get(a, :hb_sep_est, 0) + get(a, :hb_sep_none, 0) + get(a, :hb_sep_unsup, 0) > 0 &&
     println("holdsep: $(round(Int, get(a, :hb_sep_est, 0) / 1000)) merges estimated through a learned separator, $(round(Int, get(a, :hb_sep_none, 0) / 1000)) without a separator better than independence and tau, $(round(Int, get(a, :hb_sep_unsup, 0) / 1000)) with an unsupported side; ",
       join(["$(k) $(round(Int, a[k] / 1000))" for k in (:hb_sep_nonew, :hb_sep_noent, :hb_sep_overtau, :hb_sep_seen, :hb_sep_small) if haskey(a, k)], ", "))
+  haskey(a, :hb_tagred) && println("holdtagred: $(round(Int, a[:hb_tagred] / 1000)) new tag features moved to the condition (another tag level of their word already counted); $(round(Int, get(a, :hb_tagred_all, 0) / 1000)) held tuples left with nothing new")
   haskey(a, :hb_defer) && println("holdsep defer: $(round(Int, a[:hb_defer] / 1000)) held tuples with an unsupported union with an earlier one, $(round(Int, get(a, :hb_defer_sep, 0) / 1000)) conditioned on a learned separator, $(round(Int, get(a, :hb_defer_unsup, 0) / 1000)) whose separator sets lacked records")
   haskey(a, :hb_grown) && println("holdcond grow: $(round(Int, a[:hb_grown] / 1000)) conditioning sets grown, by $(round(a[:hb_grownby] / a[:hb_grown]; digits = 2)) features each")
   if haskey(a, :hb_mfail)                            # holdbox separator diagnostic: unsupported merges (counts)
