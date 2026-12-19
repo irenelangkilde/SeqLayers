@@ -2,9 +2,11 @@
 # classes (clusters/classes5) that contain given words, at each class level.
 #   python3 -I pp_class_counts.py ran item
 import collections, sys
+import os
+SIBLINGS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))   # the author's sibling projects
 words = sys.argv[1:] or ["ran", "item"]
 PREPS = ("in", "on")
-wc = "/Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/clusters/classes5/wordclasses.tsv"
+wc = os.path.join(SIBLINGS, "clusters", "classes5", "wordclasses.tsv")
 lines = open(wc).read().splitlines()
 sizes = [int(x) for x in lines[0].split("\t")[1:]]
 cls = {}
@@ -17,7 +19,7 @@ for w, v in cls.items():
         members[(lv, v[lv])].add(w)
 targets = {(w, lv): cls[w][lv] for w in words if w in cls for lv in range(len(sizes))}
 occ, pp = collections.Counter(), collections.Counter()
-base = "/Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/word-embeddings/Udepcc_counts/data"
+base = os.path.join(SIBLINGS, "word-embeddings", "Udepcc_counts", "data")
 want = {key: members[(lv, c)] for key, (lv, c) in ((k, (k[1], v)) for k, v in targets.items())}
 for f in [base + "/part-m-000" + x for x in ("09", "34", "60")]:
     sent = []

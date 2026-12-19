@@ -14,3 +14,5 @@ experiments/runs/**/nohup*.out
 experiments/runs/**/watch*.out
 experiments/runs/**/watch.out
 experiments/runs/**/terms-*.tsv
+# local Claude Code settings (per user, not part of the project)
+.claude/

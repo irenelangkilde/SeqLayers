@@ -85,7 +85,8 @@ ignored). For example:
 ```
 
 Each treebank's dev file is found by replacing `-ud-train` with `-ud-dev` in its path, or with `-ud-test` if you
-pass `devsplit=test`. Always pass the list as `corpus=<file>`: the default points to a path on the author's machine.
+pass `devsplit=test`. Pass the list as `corpus=<file>`, or set the environment variable `SEQLAYERS_CORPUS` to its path
+once.
 
 **Evaluate a full decode** (tokenization, tagging and parsing from raw text). This is the configuration of the best
 decode above, without the optional word classes:

@@ -5,13 +5,15 @@
 # Output lines (tab-separated):  #total <tokens> | base <P> <PPs> | class <id> <occurrences> <P> <PPs> ... |
 #                                form <word> <occurrences> <P> <PPs> ...
 import collections, sys
+import os
+SIBLINGS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))   # the author's sibling projects
 out = sys.argv[1]
 minocc = int(sys.argv[2]) if len(sys.argv) > 2 else 200
-wc = "/Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/clusters/classes5/wordclasses.tsv"
+wc = os.path.join(SIBLINGS, "clusters", "classes5", "wordclasses.tsv")
 lines = open(wc).read().splitlines()
 cls = {l.split("\t")[0]: int(l.split("\t")[2]) for l in lines[1:]}           # finest level
 occ, pp, base, total = collections.Counter(), collections.defaultdict(collections.Counter), collections.Counter(), 0
-dd = "/Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/word-embeddings/Udepcc_counts/data"
+dd = os.path.join(SIBLINGS, "word-embeddings", "Udepcc_counts", "data")
 for f in [dd + "/part-m-000" + x for x in ("09", "34", "60")]:
     sent = []
     def flush():

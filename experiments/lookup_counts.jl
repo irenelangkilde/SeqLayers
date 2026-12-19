@@ -23,7 +23,7 @@ DEFAULTS["headupos"] = "VERB"
 cfg = parse_cfg(ARGS)
 form, upos, hupos = lowercase(cfg["form"]), cfg["upos"], cfg["headupos"]
 
-trainfiles = filter(l -> !startswith(l, '#') && !isempty(strip(l)), readlines(CORPUS_LIST))
+trainfiles = filter(l -> !startswith(l, '#') && !isempty(strip(l)), readlines(corpuslist(cfg)))
 println("== treebanks (full files): \"$form\"")
 for part in ("train", "dev")
   tag, htag, pair, pertb = Dict{String,Int}(), Dict{String,Int}(), Dict{Tuple{String,String},Int}(), Dict{String,Int}()

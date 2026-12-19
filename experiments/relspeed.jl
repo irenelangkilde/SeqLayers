@@ -1,10 +1,11 @@
 # relspeed.jl  --  time recording training events with and without relations=true, on a few treebank
 # documents (for optimizing the relation rows).
 #
-#   julia --project=experiments experiments/relspeed.jl [nsents=60]
+#   julia --project=experiments experiments/relspeed.jl <train.conllu> [nsents=60]     (the author used GUM's)
 using SeqLayers
-nsents = length(ARGS) >= 1 ? parse(Int, split(ARGS[1], '=')[2]) : 60
-f = "/Users/irenelangkildegeary2015/Projects/data/unidep/unideps-English/UD_English-GUM/en_gum-ud-train.conllu"
+isempty(ARGS) && error("usage: relspeed.jl <train.conllu> [nsents=60]")
+f = ARGS[1]
+nsents = length(ARGS) >= 2 ? parse(Int, split(ARGS[2], '=')[2]) : 60
 docs = read_conllu(f)
 pick, k = Doc[], 0
 for d in docs

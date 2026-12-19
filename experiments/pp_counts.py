@@ -2,9 +2,11 @@
 # the UD training treebanks and in DepCC (collapsed Stanford dependencies, prep_P).
 #   python3 -I pp_counts.py   (paths below)
 import collections, glob, re, sys
+import os
+SIBLINGS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))   # the author's sibling projects
 HEADS = {"run": {"run", "ran", "runs", "running"}, "item": {"item", "items"}}
 PREPS = ("in", "on")
-corpus_list = "/Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/word-embeddings_3/data/input/prague/training_corpus.txt"
+corpus_list = os.environ.get("SEQLAYERS_CORPUS") or os.path.join(SIBLINGS, "word-embeddings_3", "data", "input", "prague", "training_corpus.txt")
 files = [l.strip() for l in open(corpus_list) if l.strip() and not l.startswith("#")]
 
 def ud_counts():
@@ -35,7 +37,7 @@ def ud_counts():
 
 def depcc_counts():
     occ, pp = collections.Counter(), collections.Counter()
-    base = "/Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/word-embeddings/Udepcc_counts/data"
+    base = os.path.join(SIBLINGS, "word-embeddings", "Udepcc_counts", "data")
     for f in [base + "/part-m-000" + x for x in ("09", "34", "60")]:
         sent = []
         def flush():
