@@ -1,0 +1,768 @@
+treebanks: CHILDES, ESLSpok, EWT, GUM, GUMReddit
+train sample: 2568 sentences;  dev: 179 sentences
+recorded events in 271.2 s
+chain(select=maxdev;tau=0.1;mincount=5;leftovers=greedy;target=false;maxrestarts=2;restart=immediate;minctx=2;greedyby=odds;leftsmooth=evidence;accumby=mincontrib;relstrikes=2;relpool=false;ctxmode=accum;ctxattach=false;cidrop=0.0;ciorder=off;telescope=false;branches=1;combine=avg;accumwin=0;accumreset=false;driftsigma=0.0;drifttau=0.0;driftstep=0.0;distback=false;relevance=0.25;gate=0.5;redundant=true;poolsigma=0.1;poolmode=whole;poolmarginal=drop;poolkeepgen=true;poolscale=logodds)[events=gold;rootabsent;projective;headtrank;kinitems;headkin=left,right;neighbor2]  [domains=product domeps=0.0]
+
+================ "How about right here ?"
+  How           gold -> ROOT        ok
+  about         gold -> here        WRONG: predicted -> right
+  right         gold -> here        ok
+  here          gold -> How         ok
+  ?             gold -> How         ok
+
+  ---- 'about': gold head 'here', predicted 'right'
+    head properties predicted (with the attachment and all of them hidden; values are probabilities):
+      head_upos      ADV 0.953, PRON 0.024, VERB 0.023   (gold head: ADV, predicted head: ADV)
+      head_xpos      WRB 0.75, RB 0.209, PRP 0.018   (gold head: RB, predicted head: RB)
+      head_dir       right 1.0, left 0.0, root 0.0   (gold head: right, predicted head: right)
+      head_dist      1 0.996, 2 0.004, 3-5 0.0   (gold head: 2, predicted head: 1)
+      head_trank     1 0.999, 2 0.001, 3 0.0   (gold head: 2, predicted head: 1)
+      head_kinleft   grandparent 0.909, sibling 0.069, other_ancestor 0.011   (gold head: grandparent, predicted head: other_ancestor)
+      head_kinright  parent 0.632, niece/nephew 0.367, sibling 0.0   (gold head: sibling, predicted head: parent)
+
+    -- head property head_xpos: predicted WRB, gold head's RB
+
+      ~~ head_xpos = WRB (predicted):  P 0.75
+       prior: log odds -6.64 = odds 0.00131 = probability 0.00131
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. tok.left_neighbor.xpos=WRB                +2.45  n 4/198           +2.45  n 4/198
+       2. tok.left_neighbor.left_neighbor.upos=PUNCT  -0.34  n 4/5366          +0.82  n 3/58   <- sign flips
+       3. tok.right_neighbor.right_neighbor.head_dir=left  -0.02  n 19/15564        +0.53  n 2/17   <- sign flips
+       4. tok.person=0                              +0.25  n 53/30830        +0.75  n 2/8
+       5. tok.left_neighbor.left_neighbor.form=.     +0.0  n 2/1767          +0.98  n 2/3   <- sign flips
+       chain: log odds -1.1 = odds 0.333
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. tok.left_neighbor.xpos=WRB               rest: log odds  -5.83  n 2/340         + it: Δ +4.73  n 2/3
+         2. tok.left_neighbor.left_neighbor.upos=PUNCT rest: log odds   -1.1  n 2/3           + it: Δ +0.0  n 2/3
+         3. tok.right_neighbor.right_neighbor.head_dir=left rest: log odds  -2.94  n 2/19          + it: Δ +1.85  n 2/3
+         4. tok.person=0                             rest: log odds   -2.3  n 2/10          + it: Δ +1.2  n 2/3
+         5. tok.left_neighbor.left_neighbor.form=.   rest: log odds  -2.08  n 2/8           + it: Δ +0.98  n 2/3
+
+       LEFTOVER 1: tok.form=about   Δ alone +2.11 (n 2/92);  running estimate before: log odds -1.1
+         ctx 1: context log odds   -1.1  n 2/3          with X: n 0/1         corr unsupported
+                 context: tok.left_neighbor.xpos=WRB, tok.left_neighbor.left_neighbor.upos=PUNCT, tok.right_neighbor.right_neighbor.head_dir=left, tok.person=0, tok.left_neighbor.left_neighbor.form=.
+         ctx 2: context log odds   -1.1  n 2/3          with X: n 0/1         corr unsupported   [-tok.left_neighbor.left_neighbor.upos=PUNCT]
+         ctx 3: context log odds   -2.3  n 2/10         with X: n 0/1         corr unsupported   [-tok.person=0]
+         ctx 4: context log odds   -3.4  n 2/30         with X: n 0/2         corr unsupported   [-tok.right_neighbor.right_neighbor.head_dir=left]
+         ctx 5: context log odds  -3.37  n 3/58         with X: n 0/3         corr unsupported   [-tok.left_neighbor.left_neighbor.form=., +tok.left_neighbor.left_neighbor.upos=PUNCT]
+         ctx 6: context log odds  -4.19  n 4/198        with X: n 0/3         corr unsupported   [-tok.left_neighbor.left_neighbor.upos=PUNCT]
+         ctx 7: context log odds  -6.64  n -            with X: n 2/92        corr +2.11  <= TAKEN   [-tok.left_neighbor.xpos=WRB]
+
+       LEFTOVER 2: tok.right_neighbor.upos=ADV   Δ alone +1.35 (n 12/2177);  running estimate before: log odds +1.01
+         ctx 1: context log odds  -4.52  n 2/92         with X: n 2/5         corr +2.34  <= TAKEN
+                 context: tok.form=about
+         by round: [+1.35, +2.34]
+           round 1   estimate   -1.1  context log odds  -6.64  with X: n 12/2177     corr  +1.35   context: 
+           round 2   estimate  +1.01  context log odds  -4.52  with X: n 2/5         corr  +2.34   [+tok.form=about]
+
+       evidence (sums of Δ log odds): positive +9.99, negative +0.0;  final log odds +3.35 = odds 28.5
+
+      ~~ head_xpos = RB (gold):  P 0.209
+       prior: log odds -4.32 = odds 0.0133 = probability 0.0132
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. tok.right_neighbor.right_neighbor.form=here  +2.31  n 6/37            +2.31  n 6/37
+       2. tok.right_neighbor.xpos=RB                +2.05  n 215/2063         +2.0  n 4/3
+       3. tok.person=0                              +0.21  n 501/30382       +0.29  n 4/2
+       chain: log odds +0.29 = odds 1.33
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. tok.right_neighbor.right_neighbor.form=here rest: log odds  -2.19  n 195/1742      + it: Δ +2.48  n 4/2
+         2. tok.right_neighbor.xpos=RB               rest: log odds  -1.75  n 5/23          + it: Δ +2.04  n 4/2
+         3. tok.person=0                             rest: log odds   +0.0  n 4/3           + it: Δ +0.29  n 4/2
+
+       LEFTOVER 1: tok.left_neighbor.upos=ADV   Δ alone +2.23 (n 244/1952);  running estimate before: log odds +0.29
+         ctx 1: context log odds  +0.29  n 4/2          with X: n 0/1         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.form=here, tok.right_neighbor.xpos=RB, tok.person=0
+         ctx 2: context log odds   +0.0  n 4/3          with X: n 0/1         corr unsupported   [-tok.person=0]
+         ctx 3: context log odds   -2.0  n 6/37         with X: n 0/3         corr unsupported   [-tok.right_neighbor.xpos=RB]
+         ctx 4: context log odds  -3.35  n 75/2107      with X: n 24/101      corr +1.86  <= TAKEN   [-tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV]
+
+       LEFTOVER 2: tok.left_neighbor.form=how   Δ alone +0.0 (n 0/61);  running estimate before: log odds +2.15
+         ctx 1: context log odds  -1.48  n 24/101       with X: n 0/1         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.left_neighbor.upos=ADV
+         ctx 2: context log odds  -2.08  n 244/1952     with X: n 0/59        corr -1.99  <= TAKEN   [-tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [+0.0, -1.99]
+           round 1   estimate  +0.29  context log odds  -4.32  with X: n 0/61        corr   +0.0   context: 
+           round 2   estimate  +2.15  context log odds  -2.08  with X: n 0/59        corr  -1.99   [+tok.left_neighbor.upos=ADV]
+
+       LEFTOVER 3: tok.right_neighbor.form=right   Δ alone +1.14 (n 2/24);  running estimate before: log odds +0.16
+         ctx 1: context log odds  -4.08  n 0/59         with X: n 0/0         corr unsupported
+                 context: tok.left_neighbor.upos=ADV, tok.left_neighbor.form=how
+         ctx 2: context log odds  -4.32  n 0/61         with X: n 0/0         corr unsupported   [-tok.left_neighbor.upos=ADV]
+         ctx 3: context log odds  -4.19  n 4/198        with X: n 0/0         corr unsupported   [-tok.left_neighbor.form=how, +tok.left_neighbor.xpos=WRB]
+         ctx 4: context log odds  -2.08  n 244/1952     with X: n 0/0         corr unsupported   [-tok.left_neighbor.xpos=WRB, +tok.left_neighbor.upos=ADV]
+         ctx 5: context log odds  -4.32  n -            with X: n 2/24        corr +1.14  <= TAKEN   [-tok.left_neighbor.upos=ADV]
+         by round: [+1.15, +1.14, +1.14]
+           round 1   estimate  +0.29  context log odds  -3.35  with X: n 2/8         corr  +1.15   context: tok.right_neighbor.right_neighbor.upos=ADV
+           round 2   estimate  +2.15  context log odds  -4.32  with X: n 2/24        corr  +1.14   [-tok.right_neighbor.right_neighbor.upos=ADV]
+           round 3   estimate  +0.16  context log odds  -4.32  with X: n 2/24        corr  +1.14   []
+
+       LEFTOVER 4: tok.len=5   Δ alone +0.0 (n 50/3664);  running estimate before: log odds +1.3
+         ctx 1: context log odds  -3.18  n 2/24         with X: n 0/1         corr unsupported
+                 context: tok.right_neighbor.form=right
+         ctx 2: context log odds  -2.26  n 207/1982     with X: n 30/128      corr +0.77  <= TAKEN   [-tok.right_neighbor.form=right, +tok.right_neighbor.upos=ADV]
+         by round: [-0.31, -0.69, +0.0, +0.77]
+           round 1   estimate  +0.29  context log odds  -3.35  with X: n 4/189       corr  -0.31   context: tok.right_neighbor.right_neighbor.upos=ADV
+           round 2   estimate  +2.15  context log odds  -1.48  with X: n 0/9         corr  -0.69   [+tok.left_neighbor.upos=ADV]
+           round 3   estimate  +0.16  context log odds  -4.19  with X: n 1/13        corr   +0.0   [-tok.right_neighbor.right_neighbor.upos=ADV, -tok.left_neighbor.upos=ADV, +tok.left_neighbor.xpos=WRB]
+           round 4   estimate   +1.3  context log odds  -2.26  with X: n 30/128      corr  +0.77   [-tok.left_neighbor.xpos=WRB, +tok.right_neighbor.upos=ADV]
+
+       evidence (sums of Δ log odds): positive +8.37, negative -1.99;  final log odds +2.07 = odds 7.94
+
+    -- head property head_dist: predicted 1, gold head's 2
+
+      ~~ head_dist = 1 (predicted):  P 0.996
+       prior: log odds -0.54 = odds 0.584 = probability 0.369
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. tok.right_neighbor.xpos=RB                -1.17  n 349/1929        -1.17  n 349/1929
+       2. tok.form=about                            -0.05  n 33/61           +1.71  n 3/2   <- sign flips
+       chain: log odds +0.0 = odds 1.0
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. tok.right_neighbor.xpos=RB               rest: log odds  -0.58  n 33/61         + it: Δ +0.58  n 3/2
+         2. tok.form=about                           rest: log odds  -1.71  n 349/1929      + it: Δ +1.71  n 3/2
+
+       LEFTOVER 1: tok.left_neighbor.upos=ADV   Δ alone -0.21 (n 705/1491);  running estimate before: log odds +0.0
+         ctx 1: context log odds   +0.0  n 3/2          with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.xpos=RB, tok.form=about
+         ctx 2: context log odds  -0.58  n 33/61        with X: n 4/1         corr +1.07  <= TAKEN   [-tok.right_neighbor.xpos=RB]
+
+       LEFTOVER 2: tok.right_neighbor.upos=ADV   Δ alone -0.9 (n 419/1770);  running estimate before: log odds +1.07
+         ctx 1: context log odds  +0.69  n 4/1          with X: n 0/0         corr unsupported
+                 context: tok.form=about, tok.left_neighbor.upos=ADV
+         ctx 2: context log odds  -0.58  n 33/61        with X: n 5/2         corr +0.95  <= TAKEN   [-tok.left_neighbor.upos=ADV]
+         by round: [+0.95, +0.95]
+           round 1   estimate   +0.0  context log odds  -0.58  with X: n 5/2         corr  +0.95   context: tok.form=about
+           round 2   estimate  +1.07  context log odds  -0.58  with X: n 5/2         corr  +0.95   []
+
+       LEFTOVER 3: tok.left_neighbor.form=how   Δ alone +0.34 (n 28/33);  running estimate before: log odds +2.02
+         ctx 1: context log odds  +0.51  n 5/2          with X: n 0/0         corr unsupported
+                 context: tok.form=about, tok.right_neighbor.upos=ADV
+         ctx 2: context log odds  -0.58  n 33/61        with X: n 3/0         corr unsupported   [-tok.right_neighbor.upos=ADV]
+         ctx 3: context log odds  -0.53  n 1471/2504    with X: n 2/0         corr unsupported   [-tok.form=about, +tok.upos=ADP]
+         ctx 4: context log odds  -0.71  n 1534/3117    with X: n 3/0         corr unsupported   [-tok.upos=ADP, +tok.xpos=IN]
+         ctx 5: context log odds  -0.22  n 9305/11577   with X: n 19/9        corr +0.81  <= TAKEN   [-tok.xpos=IN, +tok.basepos=0]
+         by round: [+0.81, +0.81, +0.81]
+           round 1   estimate   +0.0  context log odds  -0.22  with X: n 19/9        corr  +0.81   context: tok.basepos=0
+           round 2   estimate  +1.07  context log odds  -0.22  with X: n 19/9        corr  +0.81   []
+           round 3   estimate  +2.02  context log odds  -0.22  with X: n 19/9        corr  +0.81   []
+
+       LEFTOVER 4: tok.right_neighbor.right_neighbor.form=here   Δ alone +0.35 (n 20/23);  running estimate before: log odds +2.82
+         ctx 1: context log odds  +0.64  n 19/9         with X: n 0/0         corr unsupported
+                 context: tok.basepos=0, tok.left_neighbor.form=how
+         ctx 2: context log odds   -0.2  n 28/33        with X: n 0/0         corr unsupported   [-tok.basepos=0]
+         ctx 3: context log odds  -0.17  n 93/109       with X: n 1/0         corr unsupported   [-tok.left_neighbor.form=how, +tok.left_neighbor.xpos=WRB]
+         ctx 4: context log odds  -0.75  n 705/1491     with X: n 2/1         corr unsupported   [-tok.left_neighbor.xpos=WRB, +tok.left_neighbor.upos=ADV]
+         ctx 5: context log odds  -0.54  n -            with X: n 20/23       corr +0.35  <= TAKEN   [-tok.left_neighbor.upos=ADV]
+         by round: [+0.81, +0.81, +0.81, +0.35]
+           round 1   estimate   +0.0  context log odds  -0.22  with X: n 10/4        corr  +0.81   context: tok.basepos=0
+           round 2   estimate  +1.07  context log odds  -0.22  with X: n 10/4        corr  +0.81   []
+           round 3   estimate  +2.02  context log odds  -0.22  with X: n 10/4        corr  +0.81   []
+           round 4   estimate  +2.82  context log odds  -0.54  with X: n 20/23       corr  +0.35   [-tok.basepos=0]
+
+       LEFTOVER 5: tok.upos=ADP   Δ alone +0.0 (n 1471/2504);  running estimate before: log odds +3.17
+         ctx 1: context log odds  -0.19  n 20/23        with X: n 0/1         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.form=here
+         ctx 2: context log odds   -0.8  n 678/1504     with X: n 43/33       corr +1.01  <= TAKEN   [-tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [-0.17, -0.17, -0.17, +0.02, +1.01]
+           round 1   estimate   +0.0  context log odds  -0.58  with X: n 21/48       corr  -0.17   context: tok.form=about
+           round 2   estimate  +1.07  context log odds  -0.58  with X: n 21/48       corr  -0.17   []
+           round 3   estimate  +2.02  context log odds  -0.58  with X: n 21/48       corr  -0.17   []
+           round 4   estimate  +2.82  context log odds  -0.75  with X: n 60/121      corr  +0.02   [-tok.form=about, +tok.left_neighbor.upos=ADV]
+           round 5   estimate  +3.17  context log odds   -0.8  with X: n 43/33       corr  +1.01   [-tok.left_neighbor.upos=ADV, +tok.right_neighbor.right_neighbor.upos=ADV]
+
+       LEFTOVER 6: tok.right_neighbor.right_neighbor.head_dir=left   Δ alone -0.01 (n 5721/9862);  running estimate before: log odds +4.18
+         ctx 1: context log odds  +0.23  n 43/33        with X: n 23/1        corr +2.18  <= TAKEN
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.upos=ADP
+         by round: [-0.47, -0.47, -0.47, +0.32, +0.66, +2.18]
+           round 1   estimate   +0.0  context log odds  -0.58  with X: n 13/41       corr  -0.47   context: tok.form=about
+           round 2   estimate  +1.07  context log odds  -0.58  with X: n 13/41       corr  -0.47   []
+           round 3   estimate  +2.02  context log odds  -0.58  with X: n 13/41       corr  -0.47   []
+           round 4   estimate  +2.82  context log odds  +0.64  with X: n 11/3        corr  +0.32   [-tok.form=about, +tok.basepos=0, +tok.left_neighbor.form=how]
+           round 5   estimate  +3.17  context log odds  -0.19  with X: n 17/9        corr  +0.66   [-tok.basepos=0, -tok.left_neighbor.form=how, +tok.right_neighbor.right_neighbor.form=here]
+           round 6   estimate  +4.18  context log odds  +0.23  with X: n 23/1        corr  +2.18   [-tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV, +tok.upos=ADP]
+
+       LEFTOVER 7: tok.right_neighbor.form=right   Δ alone +0.3 (n 12/14);  running estimate before: log odds +6.36
+         ctx 1: context log odds  +2.44  n 23/1         with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.upos=ADP, tok.right_neighbor.right_neighbor.head_dir=left
+         ctx 2: context log odds  +0.47  n 306/191      with X: n 2/5         corr -0.77  <= TAKEN   [-tok.upos=ADP]
+         by round: [+0.78, +0.78, +0.78, +0.3, -0.05, +0.3, -0.77]
+           round 1   estimate   +0.0  context log odds  -0.22  with X: n 8/3         corr  +0.78   context: tok.basepos=0
+           round 2   estimate  +1.07  context log odds  -0.22  with X: n 8/3         corr  +0.78   []
+           round 3   estimate  +2.02  context log odds  -0.22  with X: n 8/3         corr  +0.78   []
+           round 4   estimate  +2.82  context log odds  -0.54  with X: n 12/14       corr   +0.3   [-tok.basepos=0]
+           round 5   estimate  +3.17  context log odds   -0.8  with X: n 2/8         corr  -0.05   [+tok.right_neighbor.right_neighbor.upos=ADV]
+           round 6   estimate  +4.18  context log odds  -0.54  with X: n 12/14       corr   +0.3   [-tok.right_neighbor.right_neighbor.upos=ADV]
+           round 7   estimate  +6.36  context log odds  +0.47  with X: n 2/5         corr  -0.77   [+tok.right_neighbor.right_neighbor.upos=ADV, +tok.right_neighbor.right_neighbor.head_dir=left]
+
+       evidence (sums of Δ log odds): positive +8.07, negative -1.94;  final log odds +5.6 = odds 269.0
+
+      ~~ head_dist = 2 (gold):  P 0.004
+       prior: log odds -1.24 = odds 0.289 = probability 0.224
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. tok.right_neighbor.right_neighbor.upos=ADV  -0.96  n 217/1965        -0.96  n 217/1965
+       2. tok.right_neighbor.form=right             +0.09  n 7/19            +1.51  n 4/6
+       3. tok.caps=4                                -0.02  n 8504/29978      +0.29  n 3/3   <- sign flips
+       chain: log odds -0.41 = odds 0.667
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. tok.right_neighbor.right_neighbor.upos=ADV rest: log odds  -1.03  n 6/14          + it: Δ +0.62  n 3/3
+         2. tok.right_neighbor.form=right            rest: log odds   -2.2  n 191/1726      + it: Δ +1.79  n 3/3
+         3. tok.caps=4                               rest: log odds  -0.69  n 4/6           + it: Δ +0.29  n 3/3
+
+       LEFTOVER 1: tok.upos=ADP   Δ alone +0.75 (n 1508/2467);  running estimate before: log odds -0.41
+         ctx 1: context log odds  -0.41  n 3/3          with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.right_neighbor.form=right, tok.caps=4
+         ctx 2: context log odds  -0.69  n 4/6          with X: n 1/0         corr unsupported   [-tok.caps=4]
+         ctx 3: context log odds  -1.15  n 7/19         with X: n 1/0         corr unsupported   [-tok.right_neighbor.right_neighbor.upos=ADV]
+         ctx 4: context log odds  -0.83  n 664/1525     with X: n 10/63       corr -0.9  <= TAKEN   [-tok.right_neighbor.form=right, +tok.right_neighbor.upos=ADV]
+
+       LEFTOVER 2: tok.left_neighbor.left_neighbor.head_dir=left   Δ alone +0.36 (n 4378/10532);  running estimate before: log odds -1.31
+         ctx 1: context log odds  -1.75  n 10/63        with X: n 4/12        corr +0.5  <= TAKEN
+                 context: tok.right_neighbor.upos=ADV, tok.upos=ADP
+         by round: [+0.0, +0.5]
+           round 1   estimate  -0.41  context log odds  -0.69  with X: n 2/4         corr   +0.0   context: tok.right_neighbor.right_neighbor.upos=ADV, tok.right_neighbor.form=right
+           round 2   estimate  -1.31  context log odds  -1.75  with X: n 4/12        corr   +0.5   [-tok.right_neighbor.right_neighbor.upos=ADV, -tok.right_neighbor.form=right, +tok.right_neighbor.upos=ADV, +tok.upos=ADP]
+
+       LEFTOVER 3: tok.left_neighbor.left_neighbor.form=.   Δ alone -0.24 (n 326/1443);  running estimate before: log odds -0.81
+         ctx 1: context log odds  -1.39  n 4/12         with X: n 0/1         corr unsupported
+                 context: tok.right_neighbor.upos=ADV, tok.upos=ADP, tok.left_neighbor.left_neighbor.head_dir=left
+         ctx 2: context log odds  -1.75  n 10/63        with X: n 0/1         corr unsupported   [-tok.left_neighbor.left_neighbor.head_dir=left]
+         ctx 3: context log odds  -0.83  n 664/1525     with X: n 48/68       corr +0.45  <= TAKEN   [-tok.upos=ADP]
+         by round: [+0.45, +0.45, +0.45]
+           round 1   estimate  -0.41  context log odds  -0.83  with X: n 48/68       corr  +0.45   context: tok.right_neighbor.upos=ADV
+           round 2   estimate  -1.31  context log odds  -0.83  with X: n 48/68       corr  +0.45   []
+           round 3   estimate  -0.81  context log odds  -0.83  with X: n 48/68       corr  +0.45   []
+
+       LEFTOVER 4: tok.left_neighbor.form=how   Δ alone +0.39 (n 19/42);  running estimate before: log odds -0.36
+         ctx 1: context log odds  -0.37  n 48/68        with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.upos=ADV, tok.left_neighbor.left_neighbor.form=.
+         ctx 2: context log odds  -0.46  n 110/172      with X: n 0/0         corr unsupported   [-tok.left_neighbor.left_neighbor.form=., +tok.left_neighbor.left_neighbor.upos=PUNCT]
+         ctx 3: context log odds  -0.83  n 664/1525     with X: n 1/0         corr unsupported   [-tok.left_neighbor.left_neighbor.upos=PUNCT]
+         ctx 4: context log odds  -0.46  n 880/1398     with X: n 1/0         corr unsupported   [-tok.right_neighbor.upos=ADV, +tok.right_neighbor.xpos=RB]
+         ctx 5: context log odds  -1.24  n -            with X: n 19/42       corr +0.39  <= TAKEN   [-tok.right_neighbor.xpos=RB]
+         by round: [+0.39, +0.39, +0.39, +0.39]
+           round 1   estimate  -0.41  context log odds  -1.24  with X: n 19/42       corr  +0.39   context: 
+           round 2   estimate  -1.31  context log odds  -1.24  with X: n 19/42       corr  +0.39   []
+           round 3   estimate  -0.81  context log odds  -1.24  with X: n 19/42       corr  +0.39   []
+           round 4   estimate  -0.36  context log odds  -1.24  with X: n 19/42       corr  +0.39   []
+
+       evidence (sums of Δ log odds): positive +3.13, negative -1.86;  final log odds +0.03 = odds 1.03
+
+    -- head property head_trank: predicted 1, gold head's 2
+
+      ~~ head_trank = 1 (predicted):  P 0.999
+       prior: log odds +0.1 = odds 1.11 = probability 0.526
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. tok.right_neighbor.xpos=RB                -1.24  n 551/1727        -1.24  n 551/1727
+       2. tok.right_neighbor.form=right             +0.43  n 17/9            +1.36  n 10/7
+       3. tok.person=0                              -0.23  n 14442/16441     -0.92  n 2/6
+       chain: log odds -0.69 = odds 0.5
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. tok.right_neighbor.xpos=RB               rest: log odds  +0.12  n 8/8           + it: Δ -0.81  n 2/6
+         2. tok.right_neighbor.form=right            rest: log odds  -1.42  n 376/1561      + it: Δ +0.0  n 2/6
+         3. tok.person=0                             rest: log odds  +0.22  n 10/7          + it: Δ -0.92  n 2/6
+
+       LEFTOVER 1: tok.form=about   Δ alone -0.6 (n 35/59);  running estimate before: log odds -0.69
+         ctx 1: context log odds  -0.69  n 2/6          with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.xpos=RB, tok.right_neighbor.form=right, tok.person=0
+         ctx 2: context log odds  -1.16  n 362/1154     with X: n 3/1         corr unsupported   [-tok.right_neighbor.form=right, +tok.right_neighbor.upos=ADV]
+         ctx 3: context log odds  -1.14  n 433/1351     with X: n 5/2         corr +1.43  <= TAKEN   [-tok.right_neighbor.xpos=RB]
+
+       LEFTOVER 2: tok.right_neighbor.right_neighbor.form=here   Δ alone +0.56 (n 29/14);  running estimate before: log odds +0.74
+         ctx 1: context log odds  +0.51  n 5/2          with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.upos=ADV, tok.person=0, tok.form=about
+         ctx 2: context log odds  +0.51  n 5/2          with X: n 0/0         corr unsupported   [-tok.person=0]
+         ctx 3: context log odds   +0.0  n 3/2          with X: n 0/0         corr unsupported   [-tok.right_neighbor.upos=ADV, +tok.right_neighbor.xpos=RB]
+         ctx 4: context log odds  -0.49  n 35/59        with X: n 0/0         corr unsupported   [-tok.right_neighbor.xpos=RB]
+         ctx 5: context log odds   -0.5  n 1504/2471    with X: n 0/1         corr unsupported   [-tok.form=about, +tok.upos=ADP]
+         ctx 6: context log odds  -0.68  n 1565/3086    with X: n 0/1         corr unsupported   [-tok.upos=ADP, +tok.xpos=IN]
+         ctx 7: context log odds  -0.16  n 9591/11291   with X: n 11/3        corr +1.08  <= TAKEN   [-tok.xpos=IN, +tok.basepos=0]
+         by round: [+0.0, +1.08]
+           round 1   estimate  -0.69  context log odds  -1.16  with X: n 2/4         corr   +0.0   context: tok.right_neighbor.xpos=RB, tok.right_neighbor.upos=ADV, tok.person=0
+           round 2   estimate  +0.74  context log odds  -0.16  with X: n 11/3        corr  +1.08   [-tok.right_neighbor.xpos=RB, -tok.right_neighbor.upos=ADV, -tok.person=0, +tok.basepos=0]
+
+       LEFTOVER 3: tok.len=5   Δ alone +0.19 (n 2131/1583);  running estimate before: log odds +1.82
+         ctx 1: context log odds  +1.01  n 11/3         with X: n 0/0         corr unsupported
+                 context: tok.basepos=0, tok.right_neighbor.right_neighbor.form=here
+         ctx 2: context log odds  +0.66  n 29/14        with X: n 3/0         corr unsupported   [-tok.basepos=0]
+         ctx 3: context log odds  -0.05  n 1064/1118    with X: n 126/67      corr +0.66  <= TAKEN   [-tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [+0.83, +0.0, +0.66]
+           round 1   estimate  -0.69  context log odds  -1.16  with X: n 41/55       corr  +0.83   context: tok.right_neighbor.xpos=RB, tok.right_neighbor.upos=ADV, tok.person=0
+           round 2   estimate  +0.74  context log odds  +0.51  with X: n 5/2         corr   +0.0   [-tok.right_neighbor.xpos=RB, +tok.form=about]
+           round 3   estimate  +1.82  context log odds  -0.05  with X: n 126/67      corr  +0.66   [-tok.right_neighbor.upos=ADV, -tok.person=0, -tok.form=about, +tok.right_neighbor.right_neighbor.upos=ADV]
+
+       LEFTOVER 4: tok.right_neighbor.right_neighbor.head_dir=left   Δ alone +0.01 (n 8239/7344);  running estimate before: log odds +2.48
+         ctx 1: context log odds  +0.62  n 126/67       with X: n 42/3        corr +1.72  <= TAKEN
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.len=5
+         by round: [+0.36, -0.47, +0.51, +1.72]
+           round 1   estimate  -0.69  context log odds  -1.16  with X: n 186/410     corr  +0.36   context: tok.right_neighbor.xpos=RB, tok.right_neighbor.upos=ADV, tok.person=0
+           round 2   estimate  +0.74  context log odds  -0.49  with X: n 14/40       corr  -0.47   [-tok.right_neighbor.xpos=RB, -tok.right_neighbor.upos=ADV, -tok.person=0, +tok.form=about]
+           round 3   estimate  +1.82  context log odds  +1.01  with X: n 10/1        corr  +0.51   [-tok.form=about, +tok.basepos=0, +tok.right_neighbor.right_neighbor.form=here]
+           round 4   estimate  +2.48  context log odds  +0.62  with X: n 42/3        corr  +1.72   [-tok.basepos=0, -tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV, +tok.len=5]
+
+       LEFTOVER 5: tok.upos=ADP   Δ alone -0.6 (n 1504/2471);  running estimate before: log odds +4.19
+         ctx 1: context log odds  +2.35  n 42/3         with X: n 1/0         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.len=5, tok.right_neighbor.right_neighbor.head_dir=left
+         ctx 2: context log odds  +1.05  n 369/128      with X: n 23/1        corr +1.35  <= TAKEN   [-tok.len=5]
+         by round: [+0.5, -0.19, +0.42, -0.88, +1.35]
+           round 1   estimate  -0.69  context log odds  -1.16  with X: n 21/38       corr   +0.5   context: tok.right_neighbor.xpos=RB, tok.right_neighbor.upos=ADV, tok.person=0
+           round 2   estimate  +0.74  context log odds  -0.49  with X: n 22/47       corr  -0.19   [-tok.right_neighbor.xpos=RB, -tok.right_neighbor.upos=ADV, -tok.person=0, +tok.form=about]
+           round 3   estimate  +1.82  context log odds  -0.05  with X: n 46/30       corr  +0.42   [-tok.form=about, +tok.right_neighbor.right_neighbor.upos=ADV]
+           round 4   estimate  +2.48  context log odds   +0.3  with X: n 52/96       corr  -0.88   [-tok.right_neighbor.right_neighbor.upos=ADV, +tok.len=5]
+           round 5   estimate  +4.19  context log odds  +1.05  with X: n 23/1        corr  +1.35   [-tok.len=5, +tok.right_neighbor.right_neighbor.upos=ADV, +tok.right_neighbor.right_neighbor.head_dir=left]
+
+       LEFTOVER 6: tok.left_neighbor.form=how   Δ alone +0.16 (n 35/26);  running estimate before: log odds +5.54
+         ctx 1: context log odds  +2.44  n 23/1         with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.right_neighbor.right_neighbor.head_dir=left, tok.upos=ADP
+         ctx 2: context log odds  +1.05  n 369/128      with X: n 0/0         corr unsupported   [-tok.upos=ADP]
+         ctx 3: context log odds  +0.11  n 8239/7344    with X: n 18/6        corr +0.77  <= TAKEN   [-tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [+0.16, +0.75, +0.16, +0.16, +0.77, +0.77]
+           round 1   estimate  -0.69  context log odds   +0.1  with X: n 35/26       corr  +0.16   context: 
+           round 2   estimate  +0.74  context log odds  -0.16  with X: n 19/9        corr  +0.75   [+tok.basepos=0]
+           round 3   estimate  +1.82  context log odds   +0.1  with X: n 35/26       corr  +0.16   [-tok.basepos=0]
+           round 4   estimate  +2.48  context log odds   +0.1  with X: n 35/26       corr  +0.16   []
+           round 5   estimate  +4.19  context log odds  +0.11  with X: n 18/6        corr  +0.77   [+tok.right_neighbor.right_neighbor.head_dir=left]
+           round 6   estimate  +5.54  context log odds  +0.11  with X: n 18/6        corr  +0.77   []
+
+       evidence (sums of Δ log odds): positive +8.37, negative -2.16;  final log odds +6.32 = odds 553.0
+
+      ~~ head_trank = 2 (gold):  P 0.001
+       prior: log odds -1.07 = odds 0.344 = probability 0.256
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. tok.form=about                            +0.96  n 45/49           +0.96  n 45/49
+       2. tok.right_neighbor.right_neighbor.head_dir=left  +0.46  n 5488/10095      +1.09  n 40/14
+       3. tok.upos=ADP                              +0.73  n 1659/2316       +0.27  n 35/9
+       chain: log odds +1.25 = odds 3.5
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. tok.form=about                           rest: log odds  +0.77  n 1404/652      + it: Δ +0.49  n 35/9
+         2. tok.right_neighbor.right_neighbor.head_dir=left rest: log odds  +0.11  n 37/32         + it: Δ +1.14  n 35/9
+         3. tok.upos=ADP                             rest: log odds  +0.98  n 40/14         + it: Δ +0.27  n 35/9
+
+       LEFTOVER 1: tok.right_neighbor.right_neighbor.upos=ADV   Δ alone -0.65 (n 330/1852);  running estimate before: log odds +1.25
+         ctx 1: context log odds  +1.25  n 35/9         with X: n 0/1         corr unsupported
+                 context: tok.form=about, tok.right_neighbor.right_neighbor.head_dir=left, tok.upos=ADP
+         ctx 2: context log odds  +0.98  n 40/14        with X: n 0/1         corr unsupported   [-tok.upos=ADP]
+         ctx 3: context log odds  -0.11  n 45/49        with X: n 0/2         corr unsupported   [-tok.right_neighbor.right_neighbor.head_dir=left]
+         ctx 4: context log odds  -0.33  n 1659/2316    with X: n 6/70        corr -1.96  <= TAKEN   [-tok.form=about, +tok.upos=ADP]
+
+       LEFTOVER 2: tok.right_neighbor.upos=ADV   Δ alone +0.68 (n 887/1302);  running estimate before: log odds -0.7
+         ctx 1: context log odds   -2.3  n 6/70         with X: n 2/4         corr +1.04  <= TAKEN
+                 context: tok.upos=ADP, tok.right_neighbor.right_neighbor.upos=ADV
+         by round: [-0.87, +1.04]
+           round 1   estimate  +1.25  context log odds  -0.11  with X: n 1/6         corr  -0.87   context: tok.form=about
+           round 2   estimate   -0.7  context log odds   -2.3  with X: n 2/4         corr  +1.04   [-tok.form=about, +tok.upos=ADP, +tok.right_neighbor.right_neighbor.upos=ADV]
+
+       LEFTOVER 3: tok.left_neighbor.left_neighbor.form=.   Δ alone -0.14 (n 405/1364);  running estimate before: log odds +0.34
+         ctx 1: context log odds  -1.39  n 2/4          with X: n 0/0         corr unsupported
+                 context: tok.upos=ADP, tok.right_neighbor.right_neighbor.upos=ADV, tok.right_neighbor.upos=ADV
+         ctx 2: context log odds  -1.39  n 2/4          with X: n 0/0         corr unsupported   [-tok.upos=ADP, +tok.xpos=IN]
+         ctx 3: context log odds  -0.72  n 35/70        with X: n 0/9         corr -1.43  <= TAKEN   [-tok.xpos=IN, +tok.basepos=0]
+         by round: [-0.42, -0.77, -1.43]
+           round 1   estimate  +1.25  context log odds  -0.33  with X: n 16/37       corr  -0.42   context: tok.upos=ADP
+           round 2   estimate   -0.7  context log odds  -1.67  with X: n 3/47        corr  -0.77   [-tok.upos=ADP, +tok.basepos=0, +tok.right_neighbor.right_neighbor.upos=ADV]
+           round 3   estimate  +0.34  context log odds  -0.72  with X: n 0/9         corr  -1.43   [+tok.right_neighbor.upos=ADV]
+
+       LEFTOVER 4: tok.left_neighbor.form=how   Δ alone +0.14 (n 18/43);  running estimate before: log odds -1.09
+         ctx 1: context log odds   -2.2  n 0/9          with X: n 0/0         corr unsupported
+                 context: tok.basepos=0, tok.right_neighbor.right_neighbor.upos=ADV, tok.right_neighbor.upos=ADV, tok.left_neighbor.left_neighbor.form=.
+         ctx 2: context log odds  -1.95  n 1/14         with X: n 0/0         corr unsupported   [-tok.basepos=0]
+         ctx 3: context log odds  -2.26  n 10/105       with X: n 0/0         corr unsupported   [-tok.right_neighbor.upos=ADV]
+         ctx 4: context log odds  -2.34  n 23/250       with X: n 0/0         corr unsupported   [-tok.left_neighbor.left_neighbor.form=., +tok.left_neighbor.left_neighbor.upos=PUNCT]
+         ctx 5: context log odds  -1.72  n 330/1852     with X: n 0/1         corr unsupported   [-tok.left_neighbor.left_neighbor.upos=PUNCT]
+         ctx 6: context log odds  -1.07  n -            with X: n 18/43       corr +0.14  <= TAKEN   [-tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [-0.5, +0.14, +0.14, +0.14]
+           round 1   estimate  +1.25  context log odds   -0.8  with X: n 5/23        corr   -0.5   context: tok.basepos=0
+           round 2   estimate   -0.7  context log odds  -1.07  with X: n 18/43       corr  +0.14   [-tok.basepos=0]
+           round 3   estimate  +0.34  context log odds  -1.07  with X: n 18/43       corr  +0.14   []
+           round 4   estimate  -1.09  context log odds  -1.07  with X: n 18/43       corr  +0.14   []
+
+       evidence (sums of Δ log odds): positive +3.51, negative -3.38;  final log odds -0.95 = odds 0.388
+
+    -- head property head_kinright: predicted parent, gold head's sibling
+
+      ~~ head_kinright = parent (predicted):  P 0.632
+       prior: log odds -0.89 = odds 0.412 = probability 0.292
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. tok.right_neighbor.xpos=RB                -1.55  n 182/2096        -1.55  n 182/2096
+       2. tok.form=about                            +0.14  n 31/63           +2.44  n 3/2
+       chain: log odds +0.0 = odds 1.0
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. tok.right_neighbor.xpos=RB               rest: log odds  -0.74  n 31/63         + it: Δ +0.74  n 3/2
+         2. tok.form=about                           rest: log odds  -2.44  n 182/2096      + it: Δ +2.44  n 3/2
+
+       LEFTOVER 1: tok.left_neighbor.form=how   Δ alone +0.69 (n 28/33);  running estimate before: log odds +0.0
+         ctx 1: context log odds   +0.0  n 3/2          with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.xpos=RB, tok.form=about
+         ctx 2: context log odds  -0.74  n 31/63        with X: n 3/0         corr unsupported   [-tok.right_neighbor.xpos=RB]
+         ctx 3: context log odds  -0.73  n 1293/2682    with X: n 2/0         corr unsupported   [-tok.form=about, +tok.upos=ADP]
+         ctx 4: context log odds  -0.79  n 1454/3197    with X: n 3/0         corr unsupported   [-tok.upos=ADP, +tok.xpos=IN]
+         ctx 5: context log odds  -0.63  n 7240/13642   with X: n 19/9        corr +1.22  <= TAKEN   [-tok.xpos=IN, +tok.basepos=0]
+
+       LEFTOVER 2: tok.right_neighbor.right_neighbor.form=here   Δ alone +0.5 (n 18/25);  running estimate before: log odds +1.22
+         ctx 1: context log odds  +0.64  n 19/9         with X: n 0/0         corr unsupported
+                 context: tok.basepos=0, tok.left_neighbor.form=how
+         ctx 2: context log odds   -0.2  n 28/33        with X: n 0/0         corr unsupported   [-tok.basepos=0]
+         ctx 3: context log odds  -0.25  n 89/113       with X: n 1/0         corr unsupported   [-tok.left_neighbor.form=how, +tok.left_neighbor.xpos=WRB]
+         ctx 4: context log odds  -1.26  n 486/1710     with X: n 2/1         corr unsupported   [-tok.left_neighbor.xpos=WRB, +tok.left_neighbor.upos=ADV]
+         ctx 5: context log odds  -0.89  n -            with X: n 18/25       corr +0.5  <= TAKEN   [-tok.left_neighbor.upos=ADV]
+         by round: [+0.92, +0.5]
+           round 1   estimate   +0.0  context log odds  -0.63  with X: n 9/5         corr  +0.92   context: tok.basepos=0
+           round 2   estimate  +1.22  context log odds  -0.89  with X: n 18/25       corr   +0.5   [-tok.basepos=0]
+
+       LEFTOVER 3: tok.upos=ADP   Δ alone +0.16 (n 1293/2682);  running estimate before: log odds +1.72
+         ctx 1: context log odds  -0.39  n 18/25        with X: n 0/1         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.form=here
+         ctx 2: context log odds  -1.25  n 486/1696     with X: n 35/41       corr +1.04  <= TAKEN   [-tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [-0.21, +0.18, +1.04]
+           round 1   estimate   +0.0  context log odds  -0.74  with X: n 19/50       corr  -0.21   context: tok.form=about
+           round 2   estimate  +1.22  context log odds  -1.26  with X: n 47/134      corr  +0.18   [-tok.form=about, +tok.left_neighbor.upos=ADV]
+           round 3   estimate  +1.72  context log odds  -1.25  with X: n 35/41       corr  +1.04   [-tok.left_neighbor.upos=ADV, +tok.right_neighbor.right_neighbor.upos=ADV]
+
+       LEFTOVER 4: tok.right_neighbor.right_neighbor.head_dir=left   Δ alone +0.04 (n 4666/10917);  running estimate before: log odds +2.76
+         ctx 1: context log odds  -0.19  n 35/41        with X: n 19/5        corr +1.31  <= TAKEN
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.upos=ADP
+         by round: [-0.38, +0.32, +0.54, +1.31]
+           round 1   estimate   +0.0  context log odds  -0.74  with X: n 13/41       corr  -0.38   context: tok.form=about
+           round 2   estimate  +1.22  context log odds  +0.64  with X: n 11/3        corr  +0.32   [-tok.form=about, +tok.basepos=0, +tok.left_neighbor.form=how]
+           round 3   estimate  +1.72  context log odds  -0.39  with X: n 15/11       corr  +0.54   [-tok.basepos=0, -tok.left_neighbor.form=how, +tok.right_neighbor.right_neighbor.form=here]
+           round 4   estimate  +2.76  context log odds  -0.19  with X: n 19/5        corr  +1.31   [-tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV, +tok.upos=ADP]
+
+       LEFTOVER 5: tok.right_neighbor.upos=ADV   Δ alone -1.31 (n 218/1971);  running estimate before: log odds +4.07
+         ctx 1: context log odds  +1.15  n 19/5         with X: n 2/1         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.upos=ADP, tok.right_neighbor.right_neighbor.head_dir=left
+         ctx 2: context log odds  +0.05  n 255/242      with X: n 11/88       corr -2.04  <= TAKEN   [-tok.upos=ADP]
+         by round: [+1.05, -0.11, -0.28, +0.0, -2.04]
+           round 1   estimate   +0.0  context log odds  -0.74  with X: n 5/2         corr  +1.05   context: tok.form=about
+           round 2   estimate  +1.22  context log odds  -1.26  with X: n 23/95       corr  -0.11   [-tok.form=about, +tok.left_neighbor.upos=ADV]
+           round 3   estimate  +1.72  context log odds  -0.39  with X: n 2/6         corr  -0.28   [-tok.left_neighbor.upos=ADV, +tok.right_neighbor.right_neighbor.form=here]
+           round 4   estimate  +2.76  context log odds  -0.19  with X: n 2/4         corr   +0.0   [-tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV, +tok.upos=ADP]
+           round 5   estimate  +4.07  context log odds  +0.05  with X: n 11/88       corr  -2.04   [-tok.upos=ADP, +tok.right_neighbor.right_neighbor.head_dir=left]
+
+       LEFTOVER 6: tok.xpos=IN   Δ alone +0.1 (n 1454/3197);  running estimate before: log odds +2.03
+         ctx 1: context log odds  -1.99  n 11/88        with X: n 2/0         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.right_neighbor.right_neighbor.head_dir=left, tok.right_neighbor.upos=ADV
+         ctx 2: context log odds  -1.76  n 122/713      with X: n 16/18       corr +1.54  <= TAKEN   [-tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [-0.15, +0.0, +1.03, +0.19, +1.05, +1.54]
+           round 1   estimate   +0.0  context log odds  -0.74  with X: n 23/57       corr  -0.15   context: tok.form=about
+           round 2   estimate  +1.22  context log odds  -1.26  with X: n 53/183      corr   +0.0   [-tok.form=about, +tok.left_neighbor.upos=ADV]
+           round 3   estimate  +1.72  context log odds  -1.25  with X: n 41/49       corr  +1.03   [-tok.left_neighbor.upos=ADV, +tok.right_neighbor.right_neighbor.upos=ADV]
+           round 4   estimate  +2.76  context log odds  -0.19  with X: n 35/32       corr  +0.19   [+tok.upos=ADP]
+           round 5   estimate  +4.07  context log odds  +1.15  with X: n 19/1        corr  +1.05   [+tok.right_neighbor.right_neighbor.head_dir=left]
+           round 6   estimate  +2.03  context log odds  -1.76  with X: n 16/18       corr  +1.54   [-tok.right_neighbor.right_neighbor.upos=ADV, -tok.upos=ADP, +tok.right_neighbor.upos=ADV]
+
+       evidence (sums of Δ log odds): positive +8.05, negative -3.59;  final log odds +3.57 = odds 35.4
+
+      ~~ head_kinright = sibling (gold):  P 0.0
+       prior: log odds -1.0 = odds 0.367 = probability 0.268
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. tok.upos=ADP                              +1.35  n 2332/1643       +1.35  n 2332/1643
+       2. tok.right_neighbor.upos=ADV               +0.71  n 937/1252        -1.02  n 24/49   <- sign flips
+       3. tok.right_neighbor.right_neighbor.upos=ADV  +0.22  n 687/1495        -0.24  n 1/5   <- sign flips
+       4. tok.caps=4                                -0.01  n 10225/28257     -0.69  n 0/5
+       chain: log odds -1.61 = odds 0.2
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. tok.upos=ADP                             rest: log odds  -0.92  n 55/141        + it: Δ -0.69  n 0/5
+         2. tok.right_neighbor.upos=ADV              rest: log odds  -0.43  n 29/46         + it: Δ -1.18  n 0/5
+         3. tok.right_neighbor.right_neighbor.upos=ADV rest: log odds  -0.67  n 23/46         + it: Δ -0.94  n 0/5
+         4. tok.caps=4                               rest: log odds  -0.92  n 1/5           + it: Δ -0.69  n 0/5
+
+       LEFTOVER 1: tok.form=about   Δ alone +1.28 (n 54/40);  running estimate before: log odds -1.61
+         ctx 1: context log odds  -1.61  n 0/5          with X: n 0/0         corr unsupported
+                 context: tok.upos=ADP, tok.right_neighbor.upos=ADV, tok.right_neighbor.right_neighbor.upos=ADV, tok.caps=4
+         ctx 2: context log odds  -0.92  n 55/141       with X: n 0/0         corr unsupported   [-tok.upos=ADP]
+         ctx 3: context log odds  -0.89  n 60/149       with X: n 0/0         corr unsupported   [-tok.caps=4]
+         ctx 4: context log odds  -0.78  n 687/1495     with X: n 1/1         corr unsupported   [-tok.right_neighbor.upos=ADV]
+         ctx 5: context log odds   -1.0  n -            with X: n 54/40       corr +1.28  <= TAKEN   [-tok.right_neighbor.right_neighbor.upos=ADV]
+
+       LEFTOVER 2: tok.right_neighbor.right_neighbor.form=here   Δ alone -0.66 (n 6/37);  running estimate before: log odds -0.33
+         ctx 1: context log odds  +0.28  n 54/40        with X: n 0/0         corr unsupported
+                 context: tok.form=about
+         ctx 2: context log odds  +0.35  n 2332/1643    with X: n 1/0         corr unsupported   [-tok.form=about, +tok.upos=ADP]
+         ctx 3: context log odds  +0.33  n 2702/1949    with X: n 1/0         corr unsupported   [-tok.upos=ADP, +tok.xpos=IN]
+         ctx 4: context log odds  -0.49  n 7936/12946   with X: n 1/13        corr -1.3  <= TAKEN   [-tok.xpos=IN, +tok.basepos=0]
+         by round: [+0.0, -1.3]
+           round 1   estimate  -1.61  context log odds  -0.92  with X: n 1/5         corr   +0.0   context: tok.right_neighbor.upos=ADV, tok.right_neighbor.right_neighbor.upos=ADV, tok.caps=4
+           round 2   estimate  -0.33  context log odds  -0.49  with X: n 1/13        corr   -1.3   [-tok.right_neighbor.upos=ADV, -tok.right_neighbor.right_neighbor.upos=ADV, -tok.caps=4, +tok.basepos=0]
+
+       LEFTOVER 3: tok.xpos=IN   Δ alone +1.33 (n 2702/1949);  running estimate before: log odds -1.63
+         ctx 1: context log odds  -1.87  n 1/13         with X: n 1/0         corr unsupported
+                 context: tok.basepos=0, tok.right_neighbor.right_neighbor.form=here
+         ctx 2: context log odds  -1.67  n 6/37         with X: n 1/0         corr unsupported   [-tok.basepos=0]
+         ctx 3: context log odds  -0.78  n 687/1495     with X: n 41/49       corr +0.56  <= TAKEN   [-tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [+0.0, +0.11, +0.56]
+           round 1   estimate  -1.61  context log odds  -0.92  with X: n 2/3         corr   +0.0   context: tok.right_neighbor.upos=ADV, tok.right_neighbor.right_neighbor.upos=ADV, tok.caps=4
+           round 2   estimate  -0.33  context log odds  +0.28  with X: n 49/31       corr  +0.11   [-tok.right_neighbor.upos=ADV, -tok.right_neighbor.right_neighbor.upos=ADV, -tok.caps=4, +tok.form=about]
+           round 3   estimate  -1.63  context log odds  -0.78  with X: n 41/49       corr  +0.56   [-tok.form=about, +tok.right_neighbor.right_neighbor.upos=ADV]
+
+       LEFTOVER 4: tok.right_neighbor.right_neighbor.head_dir=left   Δ alone +0.15 (n 4663/10920);  running estimate before: log odds -1.08
+         ctx 1: context log odds   -0.2  n 41/49        with X: n 1/24        corr -2.31  <= TAKEN
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.xpos=IN
+         by round: [-0.14, +0.69, -0.45, -2.31]
+           round 1   estimate  -1.61  context log odds  -0.92  with X: n 23/70       corr  -0.14   context: tok.right_neighbor.upos=ADV, tok.right_neighbor.right_neighbor.upos=ADV, tok.caps=4
+           round 2   estimate  -0.33  context log odds  +0.28  with X: n 40/14       corr  +0.69   [-tok.right_neighbor.upos=ADV, -tok.right_neighbor.right_neighbor.upos=ADV, -tok.caps=4, +tok.form=about]
+           round 3   estimate  -1.63  context log odds  -1.87  with X: n 0/11        corr  -0.45   [-tok.form=about, +tok.basepos=0, +tok.right_neighbor.right_neighbor.form=here]
+           round 4   estimate  -1.08  context log odds   -0.2  with X: n 1/24        corr  -2.31   [-tok.basepos=0, -tok.right_neighbor.right_neighbor.form=here, +tok.right_neighbor.right_neighbor.upos=ADV, +tok.xpos=IN]
+
+       LEFTOVER 5: tok.left_neighbor.form=how   Δ alone +0.31 (n 21/40);  running estimate before: log odds -3.39
+         ctx 1: context log odds  -2.48  n 1/24         with X: n 0/0         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.upos=ADV, tok.xpos=IN, tok.right_neighbor.right_neighbor.head_dir=left
+         ctx 2: context log odds  -2.11  n 53/444       with X: n 0/0         corr unsupported   [-tok.xpos=IN]
+         ctx 3: context log odds  -0.85  n 4663/10920   with X: n 5/19        corr -0.25  <= TAKEN   [-tok.right_neighbor.right_neighbor.upos=ADV]
+         by round: [+0.31, -0.26, +0.31, +0.31, -0.25]
+           round 1   estimate  -1.61  context log odds   -1.0  with X: n 21/40       corr  +0.31   context: 
+           round 2   estimate  -0.33  context log odds  -0.49  with X: n 8/20        corr  -0.26   [+tok.basepos=0]
+           round 3   estimate  -1.63  context log odds   -1.0  with X: n 21/40       corr  +0.31   [-tok.basepos=0]
+           round 4   estimate  -1.08  context log odds   -1.0  with X: n 21/40       corr  +0.31   []
+           round 5   estimate  -3.39  context log odds  -0.85  with X: n 5/19        corr  -0.25   [+tok.right_neighbor.right_neighbor.head_dir=left]
+
+       LEFTOVER 6: tok.left_neighbor.left_neighbor.form=.   Δ alone +0.3 (n 585/1184);  running estimate before: log odds -3.63
+         ctx 1: context log odds  -1.15  n 5/19         with X: n 0/2         corr unsupported
+                 context: tok.right_neighbor.right_neighbor.head_dir=left, tok.left_neighbor.form=how
+         ctx 2: context log odds  -0.72  n 23/45        with X: n 2/10        corr -0.49  <= TAKEN   [-tok.left_neighbor.form=how, +tok.left_neighbor.xpos=WRB]
+         by round: [-0.38, -0.46, +0.48, -0.24, -0.2, -0.49]
+           round 1   estimate  -1.61  context log odds  -0.92  with X: n 2/12        corr  -0.38   context: tok.right_neighbor.upos=ADV, tok.right_neighbor.right_neighbor.upos=ADV, tok.caps=4
+           round 2   estimate  -0.33  context log odds  +0.35  with X: n 24/29       corr  -0.46   [-tok.right_neighbor.upos=ADV, -tok.right_neighbor.right_neighbor.upos=ADV, -tok.caps=4, +tok.upos=ADP]
+           round 3   estimate  -1.63  context log odds  -0.78  with X: n 50/65       corr  +0.48   [-tok.upos=ADP, +tok.right_neighbor.right_neighbor.upos=ADV]
+           round 4   estimate  -1.08  context log odds  +0.33  with X: n 33/32       corr  -0.24   [-tok.right_neighbor.right_neighbor.upos=ADV, +tok.xpos=IN]
+           round 5   estimate  -3.39  context log odds  -2.11  with X: n 2/31        corr   -0.2   [-tok.xpos=IN, +tok.right_neighbor.right_neighbor.upos=ADV, +tok.right_neighbor.right_neighbor.head_dir=left]
+           round 6   estimate  -3.63  context log odds  -0.72  with X: n 2/10        corr  -0.49   [-tok.right_neighbor.right_neighbor.upos=ADV, +tok.left_neighbor.xpos=WRB]
+
+       evidence (sums of Δ log odds): positive +3.19, negative -6.31;  final log odds -4.13 = odds 0.0161
+    log margins predicted - gold (log of probability ratios; > 0 favours the predicted head):  attach -0.84;  head_kinright +7.69, head_trank +7.26, head_dist +5.56, head_xpos +0.0, head_dir +0.0, head_upos +0.0, head_kinleft -4.45;  total +15.23
+    candidates: 3   (product score = log P(attach) + Σ log P(head property value): a log probability)
+
+    -- GOLD -> here:  P(attach) 0.3435 (probability), product score -23.76
+       head-property terms (probabilities): head_xpos=RB 0.209, head_dist=2 0.004, head_kinright=sibling 0.0, head_kinleft=grandparent 0.909, head_dir=right 1.0, head_upos=ADV 0.953, head_trank=2 0.001
+       prior: log odds -4.23 = odds 0.0146 = probability 0.0143
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. kin.right=sibling                         +3.83  n 11766/17517     +3.83  n 11766/17517
+       2. cand.right_neighbor.xpos=?                +0.32  n 137/6799        +2.01  n 55/10
+       3. dep.xpos=IN                               +0.03  n 4651/311343     +0.59  n 9/0
+       chain: log odds +2.2 = odds 9.0
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. kin.right=sibling                        rest: log odds  -2.67  n 21/288        + it: Δ +4.86  n 9/0
+         2. cand.right_neighbor.xpos=?               rest: log odds  +0.37  n 2702/1862     + it: Δ +1.83  n 9/0
+         3. dep.xpos=IN                              rest: log odds  +1.61  n 55/10         + it: Δ +0.59  n 9/0
+
+       LEFTOVER 1: dep.right_neighbor.xpos=RB   Δ alone -0.03 (n 2278/161063);  running estimate before: log odds +2.2
+         ctx 1: context log odds   +2.2  n 9/0          with X: n 0/0         corr unsupported
+                 context: kin.right=sibling, cand.right_neighbor.xpos=?, dep.xpos=IN
+         ctx 2: context log odds  +1.61  n 55/10        with X: n 2/1         corr unsupported   [-dep.xpos=IN]
+         ctx 3: context log odds   -0.4  n 11766/17517  with X: n 1239/436    corr +1.44  <= TAKEN   [-cand.right_neighbor.xpos=?]
+
+       LEFTOVER 2: cand.basepos=R   Δ alone -1.35 (n 644/170666);  running estimate before: log odds +3.64
+         ctx 1: context log odds  +1.04  n 1239/436     with X: n 24/66       corr -2.0  <= TAKEN
+                 context: kin.right=sibling, dep.right_neighbor.xpos=RB
+         by round: [+0.02, -2.0]
+           round 1   estimate   +2.2  context log odds  +1.61  with X: n 6/0         corr  +0.02   context: kin.right=sibling, cand.right_neighbor.xpos=?
+           round 2   estimate  +3.64  context log odds  +1.04  with X: n 24/66       corr   -2.0   [-cand.right_neighbor.xpos=?, +dep.right_neighbor.xpos=RB]
+
+       LEFTOVER 3: dep.left_neighbor.xpos=WRB   Δ alone -0.04 (n 202/14563);  running estimate before: log odds +1.63
+         ctx 1: context log odds  -0.97  n 24/66        with X: n 0/1         corr unsupported
+                 context: kin.right=sibling, dep.right_neighbor.xpos=RB, cand.basepos=R
+         ctx 2: context log odds  -0.68  n 112/223      with X: n 4/1         corr +1.11  <= TAKEN   [-dep.right_neighbor.xpos=RB]
+         by round: [+0.22, +0.34, +1.11]
+           round 1   estimate   +2.2  context log odds   -0.4  with X: n 78/91       corr  +0.22   context: kin.right=sibling
+           round 2   estimate  +3.64  context log odds  +1.04  with X: n 9/1         corr  +0.34   [+dep.right_neighbor.xpos=RB]
+           round 3   estimate  +1.63  context log odds  -0.68  with X: n 4/1         corr  +1.11   [-dep.right_neighbor.xpos=RB, +cand.basepos=R]
+
+       LEFTOVER 4: distance=2 words (bucket 2)   Δ alone +1.78 (n 8391/97268);  running estimate before: log odds +2.74
+         ctx 1: context log odds  +0.69  n 4/1          with X: n 3/0         corr unsupported
+                 context: kin.right=sibling, cand.basepos=R, dep.left_neighbor.xpos=WRB
+         ctx 2: context log odds  -0.17  n 78/91        with X: n 50/21       corr +0.97  <= TAKEN   [-cand.basepos=R]
+         by round: [+0.0, +0.26, +0.29, +0.97]
+           round 1   estimate   +2.2  context log odds  +1.61  with X: n 33/6        corr   +0.0   context: kin.right=sibling, cand.right_neighbor.xpos=?
+           round 2   estimate  +3.64  context log odds  +1.04  with X: n 696/189     corr  +0.26   [-cand.right_neighbor.xpos=?, +dep.right_neighbor.xpos=RB]
+           round 3   estimate  +1.63  context log odds  -0.97  with X: n 15/29       corr  +0.29   [+cand.basepos=R]
+           round 4   estimate  +2.74  context log odds  -0.17  with X: n 50/21       corr  +0.97   [-dep.right_neighbor.xpos=RB, -cand.basepos=R, +dep.left_neighbor.xpos=WRB]
+
+       LEFTOVER 5: dep.form=about   Δ alone -0.04 (n 94/6809);  running estimate before: log odds +3.71
+         ctx 1: context log odds  +0.82  n 50/21        with X: n 0/0         corr unsupported
+                 context: kin.right=sibling, dep.left_neighbor.xpos=WRB, distance=2 words (bucket 2)
+         ctx 2: context log odds  +0.47  n 6100/3797    with X: n 43/8        corr +1.07  <= TAKEN   [-dep.left_neighbor.xpos=WRB]
+         by round: [+0.76, +0.76, +0.76, +0.76, +1.07]
+           round 1   estimate   +2.2  context log odds   -0.4  with X: n 54/36       corr  +0.76   context: kin.right=sibling
+           round 2   estimate  +3.64  context log odds   -0.4  with X: n 54/36       corr  +0.76   []
+           round 3   estimate  +1.63  context log odds   -0.4  with X: n 54/36       corr  +0.76   []
+           round 4   estimate  +2.74  context log odds   -0.4  with X: n 54/36       corr  +0.76   []
+           round 5   estimate  +3.71  context log odds  +0.47  with X: n 43/8        corr  +1.07   [+distance=2 words (bucket 2)]
+
+       LEFTOVER 6: dep.right_neighbor.upos=ADV   Δ alone -0.02 (n 2189/153788);  running estimate before: log odds +4.78
+         ctx 1: context log odds  +1.56  n 43/8         with X: n 2/0         corr unsupported
+                 context: kin.right=sibling, distance=2 words (bucket 2), dep.form=about
+         ctx 2: context log odds   +1.8  n 1228/202     with X: n 14/22       corr -2.15  <= TAKEN   [-dep.form=about, +dep.upos=ADP]
+         by round: [+0.93, -0.34, -0.33, +0.93, +0.41, -2.15]
+           round 1   estimate   +2.2  context log odds   -0.4  with X: n 937/548     corr  +0.93   context: kin.right=sibling
+           round 2   estimate  +3.64  context log odds  +1.04  with X: n 856/423     corr  -0.34   [+dep.right_neighbor.xpos=RB]
+           round 3   estimate  +1.63  context log odds  -0.97  with X: n 16/65       corr  -0.33   [+cand.basepos=R]
+           round 4   estimate  +2.74  context log odds   -0.4  with X: n 937/548     corr  +0.93   [-dep.right_neighbor.xpos=RB, -cand.basepos=R]
+           round 5   estimate  +3.71  context log odds  +0.47  with X: n 593/243     corr  +0.41   [+distance=2 words (bucket 2)]
+           round 6   estimate  +4.78  context log odds   +1.8  with X: n 14/22       corr  -2.15   [+dep.upos=ADP]
+
+       LEFTOVER 7: dep.right_neighbor.right_neighbor.form=here   Δ alone -0.05 (n 43/3181);  running estimate before: log odds +2.63
+         ctx 1: context log odds  -0.38  n 14/22        with X: n 1/0         corr unsupported
+                 context: kin.right=sibling, distance=2 words (bucket 2), dep.upos=ADP, dep.right_neighbor.upos=ADV
+         ctx 2: context log odds  -0.63  n 24/47        with X: n 1/0         corr unsupported   [-distance=2 words (bucket 2)]
+         ctx 3: context log odds   +0.4  n 2332/1569    with X: n 1/0         corr unsupported   [-dep.right_neighbor.upos=ADV]
+         ctx 4: context log odds  +0.37  n 2702/1862    with X: n 1/0         corr unsupported   [-dep.upos=ADP, +dep.xpos=IN]
+         ctx 5: context log odds  -0.14  n 7936/9112    with X: n 1/9         corr -1.25  <= TAKEN   [-dep.xpos=IN, +dep.basepos=0]
+         by round: [-0.75, -1.05, +0.0, -0.75, -0.75, -0.75, -1.25]
+           round 1   estimate   +2.2  context log odds   -0.4  with X: n 6/23        corr  -0.75   context: kin.right=sibling
+           round 2   estimate  +3.64  context log odds  +1.04  with X: n 2/4         corr  -1.05   [+dep.right_neighbor.xpos=RB]
+           round 3   estimate  +1.63  context log odds  -0.68  with X: n 3/4         corr   +0.0   [-dep.right_neighbor.xpos=RB, +cand.basepos=R]
+           round 4   estimate  +2.74  context log odds   -0.4  with X: n 6/23        corr  -0.75   [-cand.basepos=R]
+           round 5   estimate  +3.71  context log odds   -0.4  with X: n 6/23        corr  -0.75   []
+           round 6   estimate  +4.78[ Info: ChainModel: relevance gates for 1 decision types (gate = 0.5, 47.9 s): 16 of 46 slots always, 423 gate values
+[ Info: ChainModel: grouped decisions into 3854722 records (798334 grouped, 16 label sets)
+[ Info: ChainModel: joint tables for 1222 frequent items, 311639 pairs (47.2 s)
+  context log odds   -0.4  with X: n 6/23        corr  -0.75   []
+           round 7   estimate  +2.63  context log odds  -0.14  with X: n 1/9         corr  -1.25   [+dep.basepos=0]
+
+       LEFTOVER 8: dep.right_neighbor.form=right   Δ alone -0.02 (n 26/1887);  running estimate before: log odds +1.39
+         ctx 1: context log odds   -1.5  n 1/9          with X: n 1/0         corr unsupported
+                 context: kin.right=sibling, dep.basepos=0, dep.right_neighbor.right_neighbor.form=here
+         ctx 2: context log odds  -1.19  n 6/23         with X: n 2/1         corr unsupported   [-dep.basepos=0]
+         ctx 3: context log odds  -0.21  n 687/846      with X: n 2/7         corr -0.49  <= TAKEN   [-dep.right_neighbor.right_neighbor.form=here, +dep.right_neighbor.right_neighbor.upos=ADV]
+         by round: [-0.23, -1.34, +0.0, -0.23, -0.63, -1.0, -0.42, -0.49]
+           round 1   estimate   +2.2  context log odds   -0.4  with X: n 7/16        corr  -0.23   context: kin.right=sibling
+           round 2   estimate  +3.64  context log odds  +1.04  with X: n 5/9         corr  -1.34   [+dep.right_neighbor.xpos=RB]
+           round 3   estimate  +1.63  context log odds  -0.97  with X: n 2/7         corr   +0.0   [+cand.basepos=R]
+           round 4   estimate  +2.74  context log odds   -0.4  with X: n 7/16        corr  -0.23   [-dep.right_neighbor.xpos=RB, -cand.basepos=R]
+           round 5   estimate  +3.71  context log odds  +0.47  with X: n 5/8         corr  -0.63   [+distance=2 words (bucket 2)]
+           round 6   estimate  +4.78  context log odds   +1.0  with X: n 2/4         corr   -1.0   [+dep.basepos=0]
+           round 7   estimate  +2.63  context log odds  -0.14  with X: n 3/8         corr  -0.42   [-distance=2 words (bucket 2)]
+           round 8   estimate  +1.39  context log odds  -0.21  with X: n 2/7         corr  -0.49   [-dep.basepos=0, +dep.right_neighbor.right_neighbor.upos=ADV]
+
+       evidence (sums of Δ log odds): positive +11.01, negative -5.89;  final log odds +0.9 = odds 2.46
+
+    -- PREDICTED -> right:  P(attach) 0.1484 (probability), product score -8.53
+       head-property terms (probabilities): head_xpos=RB 0.209, head_dist=1 0.996, head_kinright=parent 0.632, head_kinleft=other_ancestor 0.011, head_dir=right 1.0, head_upos=ADV 0.953, head_trank=1 0.999
+       prior: log odds -4.23 = odds 0.0146 = probability 0.0143
+       (n = training records: chosen / not chosen.  Δ = change in log odds; e^Δ is the factor on the odds.
+        Leftovers: 'context log odds' is log o(x | context); 'with X' counts the context's records that have the
+        leftover; corr = the leftover's Δ log odds in that context, added to the running estimate.
+        'by round': the leftover's corr in each greedy round before it was taken, in that round's context.)
+       CHAIN                                         Δ alone (vs prior)       Δ in the chain (vs prefix)
+       1. kin.right=parent                          +3.84  n 12793/18898     +3.84  n 12793/18898
+       2. kin.left=other_ancestor                    -1.8  n 141/59141       -3.21  n 97/3594
+       3. dep.left_neighbor.form=how                -0.03  n 61/4385         +2.91  n 3/4   <- sign flips
+       4. cand.tense=0                               -0.2  n 32216/2717339   +0.29  n 3/3   <- sign flips
+       chain: log odds -0.41 = odds 0.667
+       given the other steps:  Δ of each step added last to the rest (records: rest / rest + step)
+         1. kin.right=parent                         rest: log odds  -3.39  n 4/89          + it: Δ +2.98  n 3/3
+         2. kin.left=other_ancestor                  rest: log odds  -0.36  n 15/23         + it: Δ +0.0  n 3/3
+         3. dep.left_neighbor.form=how               rest: log odds  -3.58  n 97/3458       + it: Δ +3.18  n 3/3
+         4. cand.tense=0                             rest: log odds  -0.69  n 3/4           + it: Δ +0.29  n 3/3
+
+       LEFTOVER 1: cand.xpos=RB   Δ alone -1.41 (n 577/162282);  running estimate before: log odds -0.41
+         ctx 1: context log odds  -0.41  n 3/3          with X: n 0/1         corr unsupported
+                 context: kin.right=parent, kin.left=other_ancestor, dep.left_neighbor.form=how, cand.tense=0
+         ctx 2: context log odds  -0.36  n 15/23        with X: n 0/1         corr unsupported   [-kin.left=other_ancestor]
+         ctx 3: context log odds  -0.31  n 55/76        with X: n 0/10        corr -1.91  <= TAKEN   [-dep.left_neighbor.form=how, +dep.left_neighbor.xpos=WRB]
+
+       LEFTOVER 2: cand.right_neighbor.right_neighbor.head_dir=left   Δ alone -0.15 (n 12906/1034023);  running estimate before: log odds -2.31
+         ctx 1: context log odds   -2.3  n 0/10         with X: n 0/3         corr unsupported
+                 context: kin.right=parent, dep.left_neighbor.xpos=WRB, cand.tense=0, cand.xpos=RB
+         ctx 2: context log odds   -2.3  n 0/10         with X: n 0/3         corr unsupported   [-cand.tense=0]
+         ctx 3: context log odds  -1.18  n 18/62        with X: n 0/24        corr -1.97  <= TAKEN   [-dep.left_neighbor.xpos=WRB, +dep.left_neighbor.upos=ADV]
+         by round: [+0.0, -1.97]
+           round 1   estimate  -0.41  context log odds  -0.36  with X: n 7/11        corr   +0.0   context: kin.right=parent, dep.left_neighbor.form=how, cand.tense=0
+           round 2   estimate  -2.31  context log odds  -1.18  with X: n 0/24        corr  -1.97   [-dep.left_neighbor.form=how, -cand.tense=0, +dep.left_neighbor.upos=ADV, +cand.xpos=RB]
+
+       LEFTOVER 3: dep.form=about   Δ alone -0.04 (n 94/6809);  running estimate before: log odds -4.28
+         ctx 1: context log odds  -3.18  n 0/24         with X: n 0/0         corr unsupported
+                 context: kin.right=parent, dep.left_neighbor.upos=ADV, cand.xpos=RB, cand.right_neighbor.right_neighbor.head_dir=left
+         ctx 2: context log odds  -2.73  n 33/520       with X: n 0/1         corr unsupported   [-dep.left_neighbor.upos=ADV]
+         ctx 3: context log odds  -2.11  n 182/1516     with X: n 3/2         corr +1.72  <= TAKEN   [-cand.right_neighbor.right_neighbor.head_dir=left]
+         by round: [+1.15, +1.03, +1.72]
+           round 1   estimate  -0.41  context log odds  -0.74  with X: n 4/1         corr  +1.15   context: kin.right=parent, dep.left_neighbor.upos=ADV, cand.tense=0
+           round 2   estimate  -2.31  context log odds  -0.62  with X: n 4/1         corr  +1.03   [-cand.tense=0]
+           round 3   estimate  -4.28  context log odds  -2.11  with X: n 3/2         corr  +1.72   [-dep.left_neighbor.upos=ADV, +cand.xpos=RB]
+
+       LEFTOVER 4: cand.right_neighbor.form=here   Δ alone +0.22 (n 57/3075);  running estimate before: log odds -2.56
+         ctx 1: context log odds   +0.0  n 3/2          with X: n 0/0         corr unsupported
+                 context: kin.right=parent, cand.xpos=RB, dep.form=about
+         ctx 2: context log odds  -0.66  n 31/62        with X: n 0/0         corr unsupported   [-cand.xpos=RB]
+         ctx 3: context log odds  -0.71  n 1293/2636    with X: n 0/1         corr unsupported   [-dep.form=about, +dep.upos=ADP]
+         ctx 4: context log odds  -0.77  n 1454/3139    with X: n 0/1         corr unsupported   [-dep.upos=ADP, +dep.xpos=IN]
+         ctx 5: context log odds   -0.4  n 7240/10801   with X: n 9/4         corr +0.87  <= TAKEN   [-dep.xpos=IN, +dep.basepos=0]
+         by round: [+0.39, +0.39, +0.52, +0.87]
+           round 1   estimate  -0.41  context log odds  -0.39  with X: n 18/16       corr  +0.39   context: kin.right=parent
+           round 2   estimate  -2.31  context log odds  -0.39  with X: n 18/16       corr  +0.39   []
+           round 3   estimate  -4.28  context log odds  -2.11  with X: n 2/4         corr  +0.52   [+cand.xpos=RB]
+           round 4   estimate  -2.56  context log odds   -0.4  with X: n 9/4         corr  +0.87   [-cand.xpos=RB, +dep.basepos=0]
+
+       LEFTOVER 5: dep.xpos=IN   Δ alone +0.03 (n 4651/311343);  running estimate before: log odds -1.69
+         ctx 1: context log odds  +0.59  n 9/4          with X: n 0/1         corr unsupported
+                 context: kin.right=parent, dep.basepos=0, cand.right_neighbor.form=here
+         ctx 2: context log odds  +0.06  n 18/16        with X: n 0/1         corr unsupported   [-dep.basepos=0]
+         ctx 3: context log odds  -0.88  n 486/1175     with X: n 41/48       corr +0.68  <= TAKEN   [-cand.right_neighbor.form=here, +cand.right_neighbor.upos=ADV]
+         by round: [-0.47, -0.59, +0.0, -0.17, +0.68]
+           round 1   estimate  -0.41  context log odds  -0.74  with X: n 53/181      corr  -0.47   context: kin.right=parent, dep.left_neighbor.upos=ADV, cand.tense=0
+           round 2   estimate  -2.31  context log odds  -0.62  with X: n 53/182      corr  -0.59   [-cand.tense=0]
+           round 3   estimate  -4.28  context log odds  -2.73  with X: n 2/27        corr   +0.0   [-dep.left_neighbor.upos=ADV, +cand.xpos=RB, +cand.right_neighbor.right_neighbor.head_dir=left]
+           round 4   estimate  -2.56  context log odds  -0.66  with X: n 23/57       corr  -0.17   [-cand.xpos=RB, -cand.right_neighbor.right_neighbor.head_dir=left, +dep.form=about]
+           round 5   estimate  -1.69  context log odds  -0.88  with X: n 41/48       corr  +0.68   [-dep.form=about, +cand.right_neighbor.upos=ADV]
+
+       LEFTOVER 6: dep.right_neighbor.right_neighbor.form=here   Δ alone -0.05 (n 43/3181);  running estimate before: log odds -1.01
+         ctx 1: context log odds  -0.18  n 41/48        with X: n 0/1         corr unsupported
+                 context: kin.right=parent, cand.right_neighbor.upos=ADV, dep.xpos=IN
+         ctx 2: context log odds  -0.08  n 37/39        with X: n 0/1         corr unsupported   [-cand.right_neighbor.upos=ADV, +cand.right_neighbor.xpos=RB]
+         ctx 3: context log odds  -0.77  n 1454/3139    with X: n 0/1         corr unsupported   [-cand.right_neighbor.xpos=RB]
+         ctx 4: context log odds  -0.39  n 12793/18898  with X: n 18/16       corr +0.39  <= TAKEN   [-dep.xpos=IN]
+         by round: [+0.39, +0.39, +0.52, +0.87, +0.0, +0.39]
+           round 1   estimate  -0.41  context log odds  -0.39  with X: n 18/16       corr  +0.39   context: kin.right=parent
+           round 2   estimate  -2.31  context log odds  -0.39  with X: n 18/16       corr  +0.39   []
+           round 3   estimate  -4.28  context log odds  -2.11  with X: n 2/4         corr  +0.52   [+cand.xpos=RB]
+           round 4   estimate  -2.56  context log odds   -0.4  with X: n 9/4         corr  +0.87   [-cand.xpos=RB, +dep.basepos=0]
+           round 5   estimate  -1.69  context log odds  +0.59  with X: n 9/4         corr   +0.0   [+cand.right_neighbor.form=here]
+           round 6   estimate  -1.01  context log odds  -0.39  with X: n 18/16       corr  +0.39   [-dep.basepos=0, -cand.right_neighbor.form=here]
+
+       LEFTOVER 7: dep.upos=ADP   Δ alone +0.03 (n 3975/266042);  running estimate before: log odds -0.62
+         ctx 1: context log odds  +0.06  n 18/16        with X: n 0/1         corr unsupported
+                 context: kin.right=parent, dep.right_neighbor.right_neighbor.form=here
+         ctx 2: context log odds  -0.88  n 486/1175     with X: n 35/41       corr +0.67  <= TAKEN   [-dep.right_neighbor.right_neighbor.form=here, +dep.right_neighbor.right_neighbor.upos=ADV]
+         by round: [-0.27, -0.39, +0.0, -0.23, +0.67, +0.2, +0.67]
+           round 1   estimate  -0.41  context log odds  -0.74  with X: n 47/132      corr  -0.27   context: kin.right=parent, dep.left_neighbor.upos=ADV, cand.tense=0
+           round 2   estimate  -2.31  context log odds  -0.62  with X: n 47/133      corr  -0.39   [-cand.tense=0]
+           round 3   estimate  -4.28  context log odds  -2.73  with X: n 2/18        corr   +0.0   [-dep.left_neighbor.upos=ADV, +cand.xpos=RB, +cand.right_neighbor.right_neighbor.head_dir=left]
+           round 4   estimate  -2.56  context log odds  -0.66  with X: n 19/50       corr  -0.23   [-cand.xpos=RB, -cand.right_neighbor.right_neighbor.head_dir=left, +dep.form=about]
+           round 5   estimate  -1.69  context log odds  -0.88  with X: n 35/41       corr  +0.67   [-dep.form=about, +cand.right_neighbor.upos=ADV]
+           round 6   estimate  -1.01  context log odds  -0.18  with X: n 35/32       corr   +0.2   [+dep.xpos=IN]
+           round 7   estimate  -0.62  context log odds  -0.88  with X: n 35/41       corr  +0.67   [-cand.right_neighbor.upos=ADV, -dep.xpos=IN, +dep.right_neighbor.right_neighbor.upos=ADV]
+
+       evidence (sums of Δ log odds): positive +11.37, negative -7.09;  final log odds +0.06 = odds 1.06

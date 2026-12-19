@@ -1,0 +1,11 @@
+=== start Sun Nov  1 02:35:22 UTC 2026
+=== tuplek=4
+ALL         2899    0.9977  0.8531  0.802   0.0162  1.0     
+score 187.1 s, run 20261101-024207 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== tuplek=6
+ALL         2899    0.9977  0.8531  0.802   0.0162  1.0     
+score 269.8 s, run 20261101-024302 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== tuplemin=1.0
+ALL         2899    0.9977  0.8531  0.802   0.0162  1.0     
+score 327.9 s, run 20261101-024402 → /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling.csv, /Users/irenelangkildegeary2015/Projects/crystallization/juliaNLP/SeqLayers/experiments/ceiling_breakdown.csv
+=== all done Sun Nov  1 02:44:03 UTC 2026

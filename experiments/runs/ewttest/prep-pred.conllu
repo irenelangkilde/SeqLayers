@@ -1,0 +1,48 @@
+# sent_id = 1
+# text = What if Google Morphed Into GoogleOS?
+1	What	_	PRON	WP	_	0	root	_	_
+2	if	_	SCONJ	IN	_	4	mark	_	_
+3	Google	_	PROPN	NNP	_	4	nsubj	_	_
+4	Morphed	_	VERB	VBN	_	7	advcl	_	_
+5	Into	_	ADP	IN	_	6	case	_	_
+6	GoogleOS	_	PROPN	NNP	_	4	obl	_	SpaceAfter=No
+7	?	_	PUNCT	.	_	1	punct	_	_
+
+# sent_id = 2
+# text = What if Google expanded on its search-engine (and now e-mail) wares into a full-fledged operating system?
+1	What	_	PRON	WP	_	0	root	_	_
+2	if	_	SCONJ	IN	_	4	mark	_	_
+3	Google	_	PROPN	NNP	_	4	nsubj	_	_
+4	expanded	_	VERB	VBD	_	1	advcl	_	_
+5	on	_	ADP	IN	_	9	case	_	_
+6	its	_	PRON	PRP$	_	9	nmod	_	_
+7	search	_	NOUN	NN	_	9	compound	_	SpaceAfter=No
+8	-	_	PUNCT	HYPH	_	9	punct	_	SpaceAfter=No
+9	engine	_	NOUN	NN	_	4	obj	_	_
+10	(	_	PUNCT	-LRB-	_	9	punct	_	SpaceAfter=No
+11	and	_	CCONJ	CC	_	13	cc	_	_
+12	now	_	ADV	RB	_	13	advmod	_	_
+13	e-mail	_	NOUN	NN	_	9	conj	_	SpaceAfter=No
+14	)	_	PUNCT	-RRB-	_	13	punct	_	_
+15	wares	_	NOUN	NNS	_	13	appos	_	_
+16	into	_	ADP	IN	_	22	case	_	_
+17	a	_	DET	DT	_	22	det	_	_
+18	full	_	ADJ	JJ	_	20	amod	_	SpaceAfter=No
+19	-	_	PUNCT	HYPH	_	20	punct	_	SpaceAfter=No
+20	fledged	_	ADJ	JJ	_	22	amod	_	_
+21	operating	_	NOUN	NN	_	22	compound	_	_
+22	system	_	NOUN	NNS	_	13	nmod	_	SpaceAfter=No
+23	?	_	PUNCT	.	_	1	punct	_	_
+
+# sent_id = 3
+# text = [via Microsoft Watch from Mary Jo Foley ]
+1	[	_	PUNCT	-LRB-	_	4	punct	_	SpaceAfter=No
+2	via	_	ADP	IN	_	4	case	_	_
+3	Microsoft	_	PROPN	NNP	_	4	compound	_	_
+4	Watch	_	NOUN	NN	_	0	root	_	_
+5	from	_	ADP	IN	_	6	case	_	_
+6	Mary	_	PROPN	NNP	_	4	nmod	_	_
+7	Jo	_	PROPN	NNP	_	6	flat	_	_
+8	Foley	_	PROPN	NNP	_	6	flat	_	_
+9	]	_	PUNCT	-RRB-	_	6	punct	_	_
+
